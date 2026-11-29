@@ -2,7 +2,7 @@ Package: tempcomp-holdover
 Version: @VERSION@
 Architecture: all
 Maintainer: Christopher Hoover <ch@murgatroid.com>
-Depends: bash (>= 5.0), chrony, systemd
+Depends: bash (>= 5.0), chrony (>= 4.4), systemd
 Section: admin
 Priority: optional
 Homepage: https://github.com/charlieh0tel/chrony-tempcomp
