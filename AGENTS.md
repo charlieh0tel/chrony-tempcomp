@@ -147,7 +147,8 @@ Rust daemon to record data and compute tempcomp for chrony.
 ## Shell
 
 - Use Google shell style.
-- Check everything will shellcheck vs Google shell style.
+- Run shellcheck.  Ask before muting a warning; sometimes an exception
+  is warranted.
 
 
 ## GitHub
