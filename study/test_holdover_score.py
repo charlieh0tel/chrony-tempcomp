@@ -10,6 +10,7 @@ from holdover_score import (
     SETTINGS,
     Window,
     clock_errors,
+    held_excess,
     read_settings,
     real_at,
     score,
@@ -87,7 +88,8 @@ def test_score_starts_the_real_error_at_zero_and_integrates_the_replay() -> None
     error = np.where(grid >= start, 0.1, 0.0)
     result = score(window, times, errors, grid, error)
     assert result.real == pytest.approx([360, 720])
-    assert result.predicted == pytest.approx([360, 720])
+    assert result.predicted["replay"] == pytest.approx([360, 720])
+    assert "held" not in result.predicted
 
 
 def test_score_is_nan_where_the_replay_knows_too_little() -> None:
@@ -96,7 +98,31 @@ def test_score_is_nan_where_the_replay_knows_too_little() -> None:
     grid = np.arange(start - SECONDS_PER_HOUR, start + 3 * SECONDS_PER_HOUR, STEP)
     error = np.where(grid >= start, np.nan, 0.0)
     result = score(Window(start, 1, 0), times, np.zeros(len(times)), grid, error)
-    assert np.isnan(result.predicted[0])
+    assert np.isnan(result.predicted["replay"][0])
+
+
+def test_held_excess_is_the_last_frequency_over_the_minutes_mean() -> None:
+    start = 10_000.0
+    at = start - np.array([1200.0, 800.0, 400.0, 4.0])
+    tracking = np.column_stack([at, [9.0, 1.0, 2.0, 3.0]])
+    # 1200 s before is outside the 15 minutes: mean 2, last 3.
+    assert held_excess(tracking, start) == pytest.approx(1.0)
+    assert np.isnan(held_excess(tracking, at[0]))
+
+
+def test_score_holds_chronyds_frequency_when_given() -> None:
+    start = ODD_DAY + LOCKED
+    times = np.arange(start - 600.0, start + 3 * SECONDS_PER_HOUR)
+    grid = np.arange(start - SECONDS_PER_HOUR, start + 3 * SECONDS_PER_HOUR, STEP)
+    error = np.zeros(len(grid))
+    # chronyd's last estimate 0.01 ppm over its mean: the clock slows,
+    # 36 us an hour.
+    tracking = np.array([[start - 600.0, 5.0], [start - 4.0, 5.02]])
+    result = score(
+        Window(start, 2, 0), times, np.zeros(len(times)), grid, error, tracking
+    )
+    assert result.predicted["replay"] == pytest.approx([0, 0])
+    assert result.predicted["held"] == pytest.approx([-36, -72])
 
 
 def test_slope_is_real_over_predicted_through_the_origin() -> None:

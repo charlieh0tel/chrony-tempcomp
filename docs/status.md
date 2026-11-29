@@ -268,9 +268,20 @@ next.
       `data/holdover-score-apu-0-1129.txt`): real and predicted agree in
       sign at the end in 5, but real runs larger, RMS 457 against 314 us
       after 4 h, slope 1.31; raw 379 against 122 (slope 2.87), filtered
-      524 against 426 (1.19).  3 windows a feed is too few to compare the
-      feeds; the gap may be chronyd's held frequency, which the replay
-      takes as the mean of the 15 minutes before the loss.
+      524 against 426 (1.19).  The gap is chronyd's held frequency: real
+      less predicted is a straight line from the loss in each window (4 us
+      RMS about it), and its slope is chronyd's last frequency estimate
+      less its mean over the 15 minutes before (tracking.log), -34 to +22
+      ppb, which the replay takes as 0.  Holding that estimate instead
+      (`--chrony-logs`) leaves 72 us RMS against 222, slope 0.91 (raw 90 us,
+      0.85; filtered 47 us, 0.96).  So the replay leaves out the noise of
+      chronyd's own estimate at the loss.  Whether the feed sets that noise
+      is open: on 11-28 (raw) against 11-29 (filtered) its RMS, each update
+      against its 15 minutes, was 25 against 14 ppb on draws and 24 against
+      6 on apu-0, but test 2's days on draws spread from 14 to 87 ppb with
+      no plain tie to the compensation, and with none that measure also
+      takes in the crystal's own drift.  3 windows a feed is still too few
+      to compare the feeds.
       The case for upstream (a `tau` on both forms of `tempcomp`, about
       120 s safe as a default on these data, as each fitted k1 and k2
       move under 1% between raw and 300 s) is set out, not sent, at

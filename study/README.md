@@ -104,7 +104,9 @@ clock's real time error from the recorder's CLOCK_REALTIME stamp of each
 PPS edge, against `filter_gain.py`'s holdover error for the same start
 and the feed tempcomp-filter had that day (`--tau`, `--alternate-tau`):
 each hour, then by feed at the end the RMS of each, of their difference,
-and real's slope on predicted.
+and real's slope on predicted.  With `--chrony-logs` and `--source`, a
+second prediction holds chronyd's own last frequency estimate from
+tracking.log instead of the replay's mean of the 15 minutes before.
 
 `smoothing.py` asks what a fitted lag is, on a host's one-minute
 buckets: a causal lag against the same smoothing with no delay and a

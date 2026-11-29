@@ -173,7 +173,9 @@ away before the copy.
 
 `holdover-score-apu-0-1129.txt` is `study/holdover_score.py` on apu-0's
 test 3 recording as copied at 18:54 UTC on 2026-11-29 (not here, 36 MB),
-its first 6 holdovers, with its sensor, its line from 0.1.7 and its feeds:
+its first 6 holdovers, with its sensor, its line from 0.1.7, its feeds and
+its chronyd logs as copied at 18:49 UTC (archived in `2026-11-29/`):
 
     holdover_score.py pps-20261128T020945.csv --sensor /sys/class/hwmon/hwmon0/temp1_input \
-        --line 63223 0 0.0001288 -1.0461e-08 --tau 180 --alternate-tau 0
+        --line 63223 0 0.0001288 -1.0461e-08 --tau 180 --alternate-tau 0 \
+        --chrony-logs 2026-11-29/apu-0/chrony --source PPS
