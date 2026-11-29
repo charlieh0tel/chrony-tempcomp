@@ -275,13 +275,20 @@ next.
       ppb, which the replay takes as 0.  Holding that estimate instead
       (`--chrony-logs`) leaves 72 us RMS against 222, slope 0.91 (raw 90 us,
       0.85; filtered 47 us, 0.96).  So the replay leaves out the noise of
-      chronyd's own estimate at the loss.  Whether the feed sets that noise
-      is open: on 11-28 (raw) against 11-29 (filtered) its RMS, each update
-      against its 15 minutes, was 25 against 14 ppb on draws and 24 against
-      6 on apu-0, but test 2's days on draws spread from 14 to 87 ppb with
-      no plain tie to the compensation, and with none that measure also
-      takes in the crystal's own drift.  3 windows a feed is still too few
-      to compare the feeds.
+      chronyd's own estimate at the loss.  The feed sets that noise
+      (`study/estimate_error.py`, `data/estimate-error-*.txt`): chronyd's
+      estimate against the recorder's crystal plus compensation, the
+      spread of each update's error, was 19 to 24 ppb on all 4 raw days
+      (draws 11-07, 11-08 and 11-28, apu-0 11-28), 4.5 to 14 on all 8
+      filtered days (median 7 on draws's 6 of test 2), and 6 to 18 on
+      draws's 4 days with no compensation.  Every raw day is worse than
+      every filtered day; filtered beat off on each pair of neighbors.
+      The raw sensor's steps (36 to 90 ppb RMS each reading) reach the
+      kernel unannounced and the loop chases them.  At 20 ppb that alone
+      is 72 us an hour of holdover, 290 after 4 h, against 25 and 100 at
+      7 ppb: a cost of the raw sensor the replay does not count, so its
+      19% and 5% understate the filter.  3 windows a feed is still too few
+      to compare the feeds by holdover directly.
       The case for upstream (a `tau` on both forms of `tempcomp`, about
       120 s safe as a default on these data, as each fitted k1 and k2
       move under 1% between raw and 300 s) is set out, not sent, at

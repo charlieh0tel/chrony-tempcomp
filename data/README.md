@@ -179,3 +179,20 @@ its chronyd logs as copied at 18:49 UTC (archived in `2026-11-29/`):
     holdover_score.py pps-20261128T020945.csv --sensor /sys/class/hwmon/hwmon0/temp1_input \
         --line 63223 0 0.0001288 -1.0461e-08 --tau 180 --alternate-tau 0 \
         --chrony-logs 2026-11-29/apu-0/chrony --source PPS
+
+`estimate-error-*.txt` are `study/estimate_error.py`.
+`estimate-error-draws-1126.txt` is on draws's two recordings and chronyd
+logs as archived in `2026-11-06/` and `2026-11-26/`, the spans of
+`*-1126.txt` left out: raw days, then test 2's filtered and off days:
+
+    estimate_error.py 2026-11-26/draws/chrony pps-20261106T155224.csv pps-20261108T181345.csv \
+        --sensor /sys/class/hwmon/hwmon0/temp1_input --source GPS \
+        --exclude 1793982144:1793987547 1794000510:1794010421 1794793860:1795228800
+
+`estimate-error-draws-1129.txt` and `estimate-error-apu-0-1129.txt` are on
+test 3's recordings and chronyd logs as copied at 19:33 UTC on 2026-11-29
+(not here yet), apu-0's holdovers left out:
+
+    estimate_error.py chrony pps-20261128T020704.csv --sensor ... --source GPS
+    estimate_error.py chrony pps-20261128T020945.csv --sensor ... --source PPS \
+        --settings tools/tempcomp-holdover.conf

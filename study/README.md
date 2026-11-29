@@ -108,6 +108,12 @@ and real's slope on predicted.  With `--chrony-logs` and `--source`, a
 second prediction holds chronyd's own last frequency estimate from
 tracking.log instead of the replay's mean of the 15 minutes before.
 
+`estimate_error.py` measures that estimate's error all day, not only at
+a loss: tracking.log's frequency against the recorder's frequency plus
+tempcomp.log's compensation, the mean of the 15 minutes before each
+update, each UTC day labeled raw, filtered or off by its compensation's
+steps, and the error's robust spread by day and by feed.
+
 `smoothing.py` asks what a fitted lag is, on a host's one-minute
 buckets: a causal lag against the same smoothing with no delay and a
 pure delay; simulated crystals of known lag as a control; and a second,
