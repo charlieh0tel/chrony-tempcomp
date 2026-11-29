@@ -264,6 +264,13 @@ next.
       600 s was 6.4 and 6.3 us filtered against 22 and 34 us off.  That is
       filtered against no compensation, not against the raw sensor: the
       raw margin is still the replay's alone.
+      First 6 of apu-0's 12 (`study/holdover_score.py`,
+      `data/holdover-score-apu-0-1129.txt`): real and predicted agree in
+      sign at the end in 5, but real runs larger, RMS 457 against 314 us
+      after 4 h, slope 1.31; raw 379 against 122 (slope 2.87), filtered
+      524 against 426 (1.19).  3 windows a feed is too few to compare the
+      feeds; the gap may be chronyd's held frequency, which the replay
+      takes as the mean of the 15 minutes before the loss.
       The case for upstream (a `tau` on both forms of `tempcomp`, about
       120 s safe as a default on these data, as each fitted k1 and k2
       move under 1% between raw and 300 s) is set out, not sent, at

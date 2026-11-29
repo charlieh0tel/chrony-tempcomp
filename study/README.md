@@ -98,6 +98,14 @@ per family (single lags, blends) scoring each day on the family's filter
 best on the other days, so the family with more settings gains nothing
 from choosing on the scored day.
 
+`holdover_score.py` checks that replay against test 3's real holdovers:
+for each of `tempcomp-holdover`'s windows the recordings cover, the
+clock's real time error from the recorder's CLOCK_REALTIME stamp of each
+PPS edge, against `filter_gain.py`'s holdover error for the same start
+and the feed tempcomp-filter had that day (`--tau`, `--alternate-tau`):
+each hour, then by feed at the end the RMS of each, of their difference,
+and real's slope on predicted.
+
 `smoothing.py` asks what a fitted lag is, on a host's one-minute
 buckets: a causal lag against the same smoothing with no delay and a
 pure delay; simulated crystals of known lag as a control; and a second,
