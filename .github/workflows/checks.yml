@@ -27,3 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck tools/*.sh tools/deb/*/post* tools/deb/*/prerm
+
+  actions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The image carries shellcheck, so run: steps are checked too.
+      - uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
