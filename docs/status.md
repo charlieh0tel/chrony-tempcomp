@@ -292,7 +292,10 @@ next.
       The case for upstream (a `tau` on both forms of `tempcomp`, about
       120 s safe as a default on these data, as each fitted k1 and k2
       move under 1% between raw and 300 s) is set out, not sent, at
-      https://claude.ai/artifact/VRX4msZuJ11ozU7vn9KYM2.  In chrony's git
+      https://claude.ai/artifact/VRX4msZuJ11ozU7vn9KYM2, from 11-29 on
+      the mechanism first: the raw sensor's steps, chronyd's estimate
+      chasing them (`estimate_error.py`), that estimate setting holdover
+      (test 3), then the replay and the coefficients.  In chrony's git
       (4.9-17-g372462c), `read_timeout()` in `tempcomp.c` reads, computes
       and applies with no smoothing: the filter is a static and about 10
       lines there.  `parse_tempcomp()` in `conf.c` tells the forms apart
