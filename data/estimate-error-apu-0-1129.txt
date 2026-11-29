@@ -1,0 +1,7 @@
+chronyd's frequency estimate less the crystal's, ppb
+day          feed      updates  spread  p95  step rms
+2026-11-28   raw          7312    18.6    47      36.3
+2026-11-29   filtered     4549     4.5    11       1.8
+
+raw       days  1  median spread  18.6  range 18.6 to 18.6
+filtered  days  1  median spread   4.5  range 4.5 to 4.5
