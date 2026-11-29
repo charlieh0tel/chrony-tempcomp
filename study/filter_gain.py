@@ -217,25 +217,30 @@ def steps(
     return kept
 
 
+def held_error(error: np.ndarray, start: int, minutes: int) -> float | None:
+    """Time error, us (ppm times seconds), after `minutes` held from minute
+    `start`: the error's integral less the frequency chronyd held, the mean
+    of the minutes before.  None where too little is known."""
+    if start < ESTIMATE_MINUTES or start + minutes > len(error):
+        return None
+    before = error[start - ESTIMATE_MINUTES : start]
+    held = error[start : start + minutes]
+    known = ~np.isnan(held)
+    if np.isnan(before).all() or known.mean() < COVERAGE:
+        return None
+    drift = np.nanmean(before)
+    filled = np.interp(np.arange(len(held)), np.flatnonzero(known), held[known])
+    return float(np.sum(filled - drift) * STEP)
+
+
 def holdover_errors(error: np.ndarray, hours: int) -> np.ndarray:
-    """Time error, us (ppm times seconds), after `hours` held from each
-    hour's start: the error's integral less the frequency chronyd held, the
-    mean of the minutes before."""
+    """`held_error` after `hours` from each hour's start."""
     span_minutes = hours * SECONDS_PER_HOUR // STEP
     starts = range(
         ESTIMATE_MINUTES, len(error) - span_minutes, SECONDS_PER_HOUR // STEP
     )
-    results = []
-    for start in starts:
-        before = error[start - ESTIMATE_MINUTES : start]
-        held = error[start : start + span_minutes]
-        known = ~np.isnan(held)
-        if np.isnan(before).all() or known.mean() < COVERAGE:
-            continue
-        drift = np.nanmean(before)
-        filled = np.interp(np.arange(len(held)), np.flatnonzero(known), held[known])
-        results.append(np.sum(filled - drift) * STEP)
-    return np.array(results)
+    results = [held_error(error, start, span_minutes) for start in starts]
+    return np.array([result for result in results if result is not None])
 
 
 def installed(
