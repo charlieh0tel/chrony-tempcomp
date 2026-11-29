@@ -83,7 +83,10 @@ def test_the_holdover_package_holds_its_script_units_and_settings(
     control = tmp_path / "control"
     subprocess.run(["dpkg-deb", "--control", package, control], check=True)
     assert (control / "conffiles").read_text() == "/etc/tempcomp-holdover.conf\n"
-    assert "Package: tempcomp-holdover\n" in (control / "control").read_text()
+    fields = (control / "control").read_text()
+    assert "Package: tempcomp-holdover\n" in fields
+    # chronyc selectopts came in chrony 4.4.
+    assert "chrony (>= 4.4)" in fields
     for script in ("postinst", "prerm", "postrm"):
         assert (control / script).stat().st_mode & 0o111
 

@@ -253,6 +253,10 @@ next.
       recorders, restarted at 02:07 (draws) and 02:09 UTC (apu-0) on
       11-28, and chronyd's refclock and statistics logs, which keep
       sampling a noselect source.
+      draws runs chrony 4.3 (Debian 12), which has no `selectopts`
+      (chrony 4.4): every call failed and it never held over, so test 3
+      is apu-0's alone, 12 holdovers; 0.1.9's package needs chrony 4.4
+      and is removed from draws.  draws still records both feeds, locked.
       draws's 5 days on NTP (11-16 to 11-21) already hold over between
       polls, and test 2 alternated through them (`tracking.log`, updates
       from chronos): filtered days polled at a median 1029 and 1031 s,

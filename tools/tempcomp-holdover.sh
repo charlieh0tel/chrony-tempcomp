@@ -15,6 +15,8 @@
 #   END     the end: from then on, sources are left as configured
 #   CYCLE   seconds a cycle
 #   LOCKED  seconds of each cycle on the sources, before holding over
+#
+# Needs chrony 4.4 or later, for chronyc selectopts.
 
 set -euo pipefail
 
