@@ -300,10 +300,26 @@ next.
       and applies with no smoothing: the filter is a static and about 10
       lines there.  `parse_tempcomp()` in `conf.c` tells the forms apart
       by argument count (3 or 6), so a trailing option reworks it, with
-      `CNF_GetTempComp()` and chrony.conf(5): about 50 to 70 lines.  Open
-      for upstream: whether `tempcomp.log` records the raw or the
-      filtered temperature, and that a reading failing the 10 ppm sanity
-      check stays out of the filter.
+      `CNF_GetTempComp()` and chrony.conf(5): about 50 to 70 lines.
+      Decided for the patch (2026-11-29): a first-order lag on the
+      temperature, before the polynomial or point table; `tau` in
+      seconds, a keyword option, the parser reworked so others can
+      follow; the update uses the time elapsed, not the interval; default
+      about 120 s; seeded with the first reading, at start-up and after a
+      restart, no state kept; if simple, a reading that cannot be read or
+      fails the 10 ppm sanity check stays out of the filter, and a long
+      gap restarts it.  Open: whether `tempcomp.log` takes the filtered
+      temperature or a column more (upstream's tolerance for a layout
+      change), and whether chrony.conf(5) should advise refitting.
+      A second, separate patch: `LCL_SetTempComp()` in `local.c` changes
+      the kernel's frequency without `invoke_parameter_change_handlers()`,
+      which every other frequency change calls and through which
+      `slew_sources()` corrects each source's samples
+      (`SST_SlewSamples`), so the loop takes each compensation step for
+      the crystal's; calling them would stop the chasing, not the steps,
+      so `tau` is needed either way.  Untested; it wants a patched
+      chronyd on a host, and the maintainer may have kept tempcomp out on
+      purpose.
    chronyd itself steadied when it began reading the filter
    (`tracking.log`, 2 h ending 10 min before chronyd's restart and 2 h
    starting 30 min after the switch, clear of the install and the
