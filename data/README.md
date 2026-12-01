@@ -191,8 +191,32 @@ logs as archived in `2026-11-06/` and `2026-11-26/`, the spans of
 
 `estimate-error-draws-1129.txt` and `estimate-error-apu-0-1129.txt` are on
 test 3's recordings and chronyd logs as copied at 19:33 UTC on 2026-11-29
-(not here yet), apu-0's holdovers left out:
+(the same, later, in `2026-12-01/`), apu-0's holdovers left out:
 
     estimate_error.py chrony pps-20261128T020704.csv --sensor ... --source GPS
     estimate_error.py chrony pps-20261128T020945.csv --sensor ... --source PPS \
         --settings tools/tempcomp-holdover.conf
+
+`2026-12-01/` holds test 3 whole, xz-compressed, as copied at 06:23 UTC
+on 2026-12-01, after its last holdover; the recorders run on.  Each host
+has its recording (`pps-20261128T020704.csv.xz` on draws,
+`pps-20261128T020945.csv.xz` on apu-0), its `sourcestats.log` (`chronyc
+sourcestats` every 5 min) and in `chrony/` chronyd's tracking,
+tempcomp, refclocks, statistics and measurements logs from 11-27 on
+(draws's rotate weekly, apu-0's daily).  chronyd's logs are read as
+they are; `xz -dk` a recording first.  `*-1201.txt` are on these:
+
+    holdover_score.py pps-20261128T020945.csv --sensor /sys/class/hwmon/hwmon0/temp1_input \
+        --line 63223 0 0.0001288 -1.0461e-08 --tau 180 --alternate-tau 0 \
+        --chrony-logs 2026-12-01/apu-0/chrony --source PPS
+    estimate_error.py 2026-12-01/apu-0/chrony pps-20261128T020945.csv \
+        --sensor /sys/class/hwmon/hwmon0/temp1_input --source PPS \
+        --settings tools/tempcomp-holdover.conf
+    estimate_error.py 2026-12-01/draws/chrony pps-20261128T020704.csv \
+        --sensor /sys/class/hwmon/hwmon0/temp1_input --source GPS
+
+- `holdover-score-apu-0-1201.txt`: all 12 holdovers, 7 raw and 5
+  filtered; it supersedes `holdover-score-apu-0-1129.txt`.
+- `estimate-error-apu-0-1201.txt`, `estimate-error-draws-1201.txt`:
+  11-28 to 11-30, raw, filtered, raw; 12-01 is too short a day.  They
+  supersede the `-1129` pair.

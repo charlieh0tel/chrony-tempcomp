@@ -264,31 +264,41 @@ next.
       600 s was 6.4 and 6.3 us filtered against 22 and 34 us off.  That is
       filtered against no compensation, not against the raw sensor: the
       raw margin is still the replay's alone.
-      First 6 of apu-0's 12 (`study/holdover_score.py`,
-      `data/holdover-score-apu-0-1129.txt`): real and predicted agree in
-      sign at the end in 5, but real runs larger, RMS 457 against 314 us
-      after 4 h, slope 1.31; raw 379 against 122 (slope 2.87), filtered
-      524 against 426 (1.19).  The gap is chronyd's held frequency: real
-      less predicted is a straight line from the loss in each window (4 us
-      RMS about it), and its slope is chronyd's last frequency estimate
-      less its mean over the 15 minutes before (tracking.log), -34 to +22
-      ppb, which the replay takes as 0.  Holding that estimate instead
-      (`--chrony-logs`) leaves 72 us RMS against 222, slope 0.91 (raw 90 us,
-      0.85; filtered 47 us, 0.96).  So the replay leaves out the noise of
-      chronyd's own estimate at the loss.  The feed sets that noise
-      (`study/estimate_error.py`, `data/estimate-error-*.txt`): chronyd's
-      estimate against the recorder's crystal plus compensation, the
-      spread of each update's error, was 19 to 24 ppb on all 4 raw days
-      (draws 11-07, 11-08 and 11-28, apu-0 11-28), 4.5 to 14 on all 8
+      Test 3 ended at 06:00 UTC on 12-01, apu-0's sources given back as
+      they were.  All 12 (`study/holdover_score.py`,
+      `data/holdover-score-apu-0-1201.txt`; 7 raw, 5 filtered): the replay
+      alone misses, real less predicted 371 us RMS after 4 h, slope 0.81
+      (raw 472, -0.28; filtered 137, 1.11).  The gap is chronyd's held
+      frequency: real less predicted is a straight line from the loss in
+      each window (4 us RMS about it, first 6), and its slope is chronyd's
+      last frequency estimate less its mean over the 15 minutes before
+      (tracking.log), which the replay takes as 0.  Holding that estimate
+      instead (`--chrony-logs`) leaves 71 us RMS, slope 0.94, alike for
+      both feeds (raw 70 us, 0.97; filtered 71, 0.91).  So 4 h of
+      holdover's error is two parts: the held estimate (held less
+      replay), 465 us RMS raw against 167 filtered, 2.8 times; and the
+      crystal leaving the line (the replay), 168 raw against 385
+      filtered, which is the windows', not the feed's.  The second
+      outweighed the first: real errors were 422 us RMS raw, 445 filtered.
+      12 windows cannot compare the feeds by real holdover; the model,
+      checked to 71 us, can.  That second part wanders about 25 ppb
+      between 6 h blocks on apu-0, with no clear tie to temperature (a
+      look at block medians, no tool yet): `tau` does not touch it.
+      The feed sets the first part (`study/estimate_error.py`,
+      `data/estimate-error-*.txt`): chronyd's estimate against the
+      recorder's crystal plus compensation, the spread of each update's
+      error, was 19 to 24 ppb on all 6 raw days (draws 11-07, 11-08,
+      11-28 and 11-30, apu-0 11-28 and 11-30), 4.6 to 14 on all 8
       filtered days (median 7 on draws's 6 of test 2), and 6 to 18 on
       draws's 4 days with no compensation.  Every raw day is worse than
-      every filtered day; filtered beat off on each pair of neighbors.
+      every filtered day; filtered beat off on each pair of neighbors;
+      test 3's second raw day repeated its first on both hosts (apu-0
+      18.6, 4.6, 21.5; draws 22.5, 8.1, 20.1 for 11-28, 11-29, 11-30).
       The raw sensor's steps (36 to 90 ppb RMS each reading) reach the
       kernel unannounced and the loop chases them.  At 20 ppb that alone
       is 72 us an hour of holdover, 290 after 4 h, against 25 and 100 at
       7 ppb: a cost of the raw sensor the replay does not count, so its
-      19% and 5% understate the filter.  3 windows a feed is still too few
-      to compare the feeds by holdover directly.
+      19% and 5% understate the filter.
       The case for upstream (a `tau` on both forms of `tempcomp`, about
       120 s safe as a default on these data, as each fitted k1 and k2
       move under 1% between raw and 300 s) is set out, not sent, at
