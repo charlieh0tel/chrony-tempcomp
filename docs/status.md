@@ -340,28 +340,30 @@ next.
       chronyd on a host, and the maintainer may have kept tempcomp out on
       purpose.
       The first patch is written (2026-12-02), in a fork,
-      https://github.com/charlieh0tel/chrony: `tempcomp-tau-4.6.1` on
-      4.6.1 and `tempcomp-tau` on master (4.9-17-g372462c; one
-      conflict, in `conf.h`), as decided,
-      but with `tau` 0, no filter, the default, so a host without the
-      option is as before, and no explicit restart after a gap: the
-      weight from the elapsed time is 1 after a long one.
-      `tempcomp.log` takes the filtered temperature, its layout kept.
-      Checked by hand: a 1 degree step through `tau 10` read each
-      second moves 9.5% the first second; both forms parse with and
-      without the option, and a bad option or value is fatal.  No test
-      in chrony's own suites yet.  The fork's `debian/trixie-tau`
-      (`packaging/build_deb.sh`, and CI on each push) builds
-      Debian's chrony with it in a container (trixie's
-      4.6.1-3+deb13u2 as 4.6.1-3+tau1+deb13u2, which sorts above
-      trixie's updates, so apt keeps it and a Debian update wants a
-      rebuild); `tools/build_deb.sh --tau
-      apu-0` builds `tempcomp-tau-apu-0`, the line on the sensor itself,
-      read every 5 s as the filter read it, `tau 180`, in place of
-      `tempcomp-filter` and its host package.  Not yet on apu-0.  To
-      do there: a few days against the filter's (`estimate_error.py`:
-      4.6 ppb on 11-29); then the patch rebased on chrony's master and
-      sent with the case.
+      https://github.com/charlieh0tel/chrony: `tempcomp-tau` on master
+      (4.9-17-g372462c) and `debian/tau` on 4.9, as decided, but with
+      `tau` 0, no filter, the default, so a host without the option is
+      as before, and no explicit restart after a gap: the weight from
+      the elapsed time is 1 after a long one.  `tempcomp.log` takes
+      the filtered temperature, its layout kept.  Checked by hand: a 1
+      degree step through `tau 10` read each second moves 9.5% the
+      first second; both forms parse with and without the option, and
+      a bad option or value is fatal.  No test in chrony's own suites
+      yet.  Both hosts take the newest chrony with it, not their
+      release's: `debian/tau`'s `packaging/build_deb.sh`, and CI,
+      build unstable's 4.9-2 for trixie and bookworm, amd64 and arm64,
+      as 4.9-2~tau1+deb13 and +deb12 (release `v4.9-2-tau1`), its
+      packaging put back to debhelper 13 with what 14 does unasked
+      (the `Depends` variables, the `_chrony` user by sysusers).  So
+      draws leaves 4.3 and gains `selectopts`, and can hold over.
+      `tools/build_deb.sh --tau HOST` builds `tempcomp-tau-HOST`
+      (0.2.1), the line on the sensor itself, read every 5 s as the
+      filter read it, `tau` 180 on apu-0 and 300 on draws, in place of
+      `tempcomp-filter` and its host package.  Chrony's version and
+      the patch change together on each host, by choice: no days on
+      4.9 with the filter between.  Not yet installed.  To do: a few
+      days against the filter's (`estimate_error.py`: 4.6 ppb on
+      apu-0's 11-29); then the patch sent with the case.
    chronyd itself steadied when it began reading the filter
    (`tracking.log`, 2 h ending 10 min before chronyd's restart and 2 h
    starting 30 min after the switch, clear of the install and the

@@ -19,11 +19,12 @@ temperature.
   which needs chrony 4.4 or later (`chronyc selectopts`).
 - The `tau` option for chrony's `tempcomp` is in a fork,
   <https://github.com/charlieh0tel/chrony>: `tempcomp-tau` on chrony's
-  master, for upstream; `tempcomp-tau-4.6.1` on that release; and
-  `debian/trixie-tau`, whose `packaging/build_deb.sh` and CI build
-  Debian's chrony with it.  `tools/build_deb.sh --tau HOST` packages a
-  host's `tempcomp` line with the option as `tempcomp-tau-HOST`, in
-  place of the filter and its host package.
+  master, for upstream, and `debian/tau`, the patch on 4.9 with
+  `packaging/build_deb.sh`, which builds Debian's newest chrony with it
+  for trixie and bookworm (in CI, amd64 and arm64; a `v` tag makes a
+  release).  `tools/build_deb.sh --tau HOST` packages a host's
+  `tempcomp` line with the option as `tempcomp-tau-HOST`, in place of
+  the filter and its host package.
 - [docs/design.md](docs/design.md): why chrony's `tempcomp` fed a raw
   sensor reading fails when the sensor is away from the crystal, or
   noisy and coarse; how the lag is found; a filter program to feed it
