@@ -222,3 +222,26 @@ they are; `xz -dk` a recording first.  `*-1201.txt` are on these:
 - `estimate-error-apu-0-1201.txt`, `estimate-error-draws-1201.txt`:
   11-28 to 11-30, raw, filtered, raw; 12-01 is too short a day.  They
   supersede the `-1129` pair.
+
+`room-apu-0-1202.npz` and `room-shack-1202.npz` are `study/room_days.py
+reduce` (shack's with `--sensor-id 5`) on copies of the two
+`smartclock-sensord` databases of 2026-12-03 01:30 UTC: apu-0's TEMPer
+stick, by apu-0, from 10-12 (none 10-18 23:51 to 10-21 18:15); shack's,
+by draws, from 10-08, with none from 11-07 00:00 to 11-26 20:46.
+`wander-apu-0.txt` and `wander-draws.txt` are `study/wander.py` on each
+host's recordings of 11-06, 11-08, 11-14 (apu-0; not here) and 11-28
+(`2026-12-01/`), the load steps of 11-06 and 11-07 left out, and for
+draws its GPS outage:
+
+    wander.py apu-0-pps-*.csv --sensor /sys/class/hwmon/hwmon0/temp1_input --tau 300 \
+        --room room-apu-0-1202.npz --room-tau 600 \
+        --exclude 1793982144:1793987547 1794000510:1794010421
+    wander.py draws-pps-*.csv --sensor /sys/class/hwmon/hwmon0/temp1_input --tau 600 \
+        --room room-shack-1202.npz --room-tau 600 \
+        --exclude 1793982144:1793987547 1794000510:1794010421 1794793860:1795228800
+
+- apu-0, 21 days: the room takes the 4 h change from 36.5 to 30.4 ppb
+  and the spread from 33.2 to 22.9; -25 ppb per degree C of room.
+- draws, the 5 days shack's sensor covers: 26.5 to 22.4 ppb; -22 ppb
+  per degree C.  With apu-0's room instead, 19 days: no gain (23.6 to
+  23.9, -4 ppb per degree C).

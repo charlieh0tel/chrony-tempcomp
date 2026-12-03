@@ -116,6 +116,14 @@ tempcomp.log's compensation, the mean of the 15 minutes before each
 update, each UTC day labeled raw, filtered or off by its compensation's
 steps, and the error's robust spread by day and by feed.
 
+`wander.py` measures what the lagged sensor leaves of the crystal on the
+recordings: a quadratic in the sensor through a lag, an intercept per
+recording (a reboot shifts a host's rate), each UTC day predicted from
+the others, and the residual's hourly medians' spread and change over 1
+and 4 h.  With `--room` (`room_days.py reduce`, `--sensor-id` for a
+database whose room is not sensor 1; it keeps no minute more than 10 min
+from a reading) it adds the room's temperature through its own lag.
+
 `smoothing.py` asks what a fitted lag is, on a host's one-minute
 buckets: a causal lag against the same smoothing with no delay and a
 pure delay; simulated crystals of known lag as a control; and a second,

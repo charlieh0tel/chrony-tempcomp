@@ -107,3 +107,9 @@ def test_compensation_spans_with_none_keep_everything() -> None:
 
 def test_host_name_is_the_file_without_its_directory() -> None:
     assert room_days.host_name("../data/apu-0.npz") == "apu-0"
+
+
+def test_near_keeps_the_minutes_by_a_reading() -> None:
+    at = np.array([0.0, 10.0, 5000.0])
+    grid = np.array([0.0, room_days.REDUCE_GAP + 10.0, 2500.0, 4990.0, 9000.0])
+    assert list(room_days.near(grid, at)) == [True, True, False, True, False]

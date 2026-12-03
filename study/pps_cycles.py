@@ -83,14 +83,16 @@ def read_cycles(path: str) -> tuple[np.ndarray, np.ndarray]:
     return np.array(times["on"]), np.array(times["off"])
 
 
-def read_ambient(path: str) -> tuple[np.ndarray, np.ndarray]:
-    """(Unix seconds, degrees Celsius) of the room, from a copy of the
-    sensor database."""
+def read_ambient(
+    path: str, sensor_id: int = AMBIENT_SENSOR_ID
+) -> tuple[np.ndarray, np.ndarray]:
+    """(Unix seconds, degrees Celsius) of the room, sensor `sensor_id` in a
+    copy of the sensor database."""
     connection = sqlite3.connect(path)
     try:
         rows = connection.execute(
             "SELECT at, value FROM reading WHERE sensor_id = ? ORDER BY at",
-            (AMBIENT_SENSOR_ID,),
+            (sensor_id,),
         ).fetchall()
     finally:
         connection.close()
