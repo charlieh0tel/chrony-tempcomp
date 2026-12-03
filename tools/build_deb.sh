@@ -5,7 +5,7 @@
 # package, tempcomp-filter-HOST, from tools/hosts/HOST: its filter settings
 # and its chrony.conf tempcomp line; or with --holdover test 3's
 # tempcomp-holdover; or with --tau a host's tempcomp-tau-HOST, its tempcomp
-# line for a chronyd with the tau option (tools/build_chrony_deb.sh).
+# line for a chronyd with the tau option (README.md).
 #
 # Usage: tools/build_deb.sh [--host HOST | --tau HOST | --holdover]
 #        [OUTPUT_DIRECTORY]   (default dist)
@@ -19,8 +19,10 @@ readonly HOST_SETTINGS=/etc/tempcomp-filter.d/host.conf
 readonly CHRONY_CONF=/etc/chrony/conf.d/tempcomp-filter.conf
 readonly HOLDOVER_SETTINGS=/etc/tempcomp-holdover.conf
 readonly TAU_CONF=/etc/chrony/conf.d/tempcomp-tau.conf
-# shellcheck source=chrony/debian-version
-source "${TOOLS}/../chrony/debian-version"
+# The chrony with the tau option that --tau requires: CHRONY_VERSION in
+# packaging/debian-version on https://github.com/charlieh0tel/chrony's
+# debian/trixie-tau.
+readonly CHRONY_VERSION=4.6.1-3+tau1+deb13u2
 
 # Writes the package's control file from template $1 for host $2, if any.
 control() {
