@@ -350,8 +350,9 @@ next.
       without the option, and a bad option or value is fatal.  No test
       in chrony's own suites yet.  `tools/build_chrony_deb.sh` builds
       Debian's chrony with it in a container (trixie's
-      4.6.1-3+deb13u2 as `+tau1`, which sorts below Debian's next
-      update, so the host holds the package); `tools/build_deb.sh --tau
+      4.6.1-3+deb13u2 as 4.6.1-3+tau1+deb13u2, which sorts above
+      trixie's updates, so apt keeps it and a Debian update wants a
+      rebuild); `tools/build_deb.sh --tau
       apu-0` builds `tempcomp-tau-apu-0`, the line on the sensor itself,
       read every 5 s as the filter read it, `tau 180`, in place of
       `tempcomp-filter` and its host package.  Not yet on apu-0.  To
