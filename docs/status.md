@@ -257,6 +257,9 @@ next.
       (chrony 4.4): every call failed and it never held over, so test 3
       is apu-0's alone, 12 holdovers; 0.1.9's package needs chrony 4.4
       and is removed from draws.  draws still records both feeds, locked.
+      0.1.10 ends it: `ALTERNATE_TAU` is gone from both host packages,
+      the filter every day (`TAU` 180 on apu-0, 300 on draws), and
+      `tempcomp-holdover` is removed from apu-0 (2026-12-02).
       draws's 5 days on NTP (11-16 to 11-21) already hold over between
       polls, and test 2 alternated through them (`tracking.log`, updates
       from chronos): filtered days polled at a median 1029 and 1031 s,
