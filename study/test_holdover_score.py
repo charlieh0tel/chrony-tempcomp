@@ -7,12 +7,18 @@ import numpy as np
 import pytest
 from filter_gain import SECONDS_PER_HOUR
 from holdover_score import (
+    HELD,
+    REAL,
+    REPLAY,
     SETTINGS,
+    Score,
     Window,
+    at_end,
     clock_errors,
     held_excess,
     read_settings,
     real_at,
+    report,
     score,
     slope,
     tau_at,
@@ -128,3 +134,45 @@ def test_score_holds_chronyds_frequency_when_given() -> None:
 def test_slope_is_real_over_predicted_through_the_origin() -> None:
     predicted = np.array([1.0, -2.0, 3.0])
     assert slope(2 * predicted, predicted) == pytest.approx(2)
+
+
+def ended(tau: float, real: float, replay: float, held: float) -> Score:
+    """A one-hour holdover ending at those errors."""
+    return Score(
+        Window(ODD_DAY, 1, tau),
+        np.array([real]),
+        {REPLAY: np.array([replay]), HELD: np.array([held])},
+    )
+
+
+def test_at_end_takes_a_feeds_windows_where_both_are_known() -> None:
+    scores = [
+        ended(0, 10.0, 3.0, 9.0),
+        ended(0, np.nan, 4.0, 8.0),
+        ended(180, 20.0, 5.0, 7.0),
+    ]
+    real, held = at_end(scores, 0, REAL, HELD)
+    assert list(real) == [10.0]
+    assert list(held) == [9.0]
+    replay, held = at_end(scores, None, REPLAY, HELD)
+    assert list(replay) == [3.0, 4.0, 5.0]
+    assert list(held) == [9.0, 8.0, 7.0]
+
+
+def test_report_splits_held_into_the_lines_term_and_the_estimates(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    report([ended(0, 100.0, 30.0, 70.0), ended(0, -100.0, -30.0, -110.0)])
+    lines = capsys.readouterr().out.splitlines()
+    split = lines[
+        lines.index("held's terms at the end:  tau   n  rms line  rms estimate") + 1
+    ]
+    # Line 30 and -30; estimate 40 and -80, RMS 63.
+    assert split.split() == ["0", "2", "30", "63"]
+
+
+def test_report_has_no_split_without_held(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    report([Score(Window(ODD_DAY, 1, 0), np.array([1.0]), {REPLAY: np.array([2.0])})])
+    assert "terms" not in capsys.readouterr().out

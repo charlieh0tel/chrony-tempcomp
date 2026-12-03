@@ -22,3 +22,8 @@ held
                0   7       422            431                  70   0.97
              180   5       445            486                  71   0.91
              all  12       432            455                  71   0.94
+
+held's terms at the end:  tau   n  rms line  rms estimate
+                            0   7       168           465
+                          180   5       385           167
+                          all  12       280           371
