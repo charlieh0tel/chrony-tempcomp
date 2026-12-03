@@ -67,6 +67,27 @@ def test_a_host_package_holds_its_settings_and_tempcomp_line(tmp_path: Path) -> 
 
 
 @pytest.mark.skipif(shutil.which("dpkg-deb") is None, reason="needs dpkg-deb")
+def test_a_tau_package_holds_its_line_and_needs_the_patched_chrony(
+    tmp_path: Path,
+) -> None:
+    subprocess.run([BUILD, "--tau", "apu-0", str(tmp_path)], check=True)
+    (package,) = tmp_path.glob("tempcomp-tau-apu-0_*_all.deb")
+    listing = contents(package)
+    assert "./etc/chrony/conf.d/tempcomp-tau.conf" in listing
+    assert "tempcomp-filter" not in listing
+    control = tmp_path / "control"
+    subprocess.run(["dpkg-deb", "--control", package, control], check=True)
+    assert (control / "conffiles").read_text().split() == [
+        "/etc/chrony/conf.d/tempcomp-tau.conf"
+    ]
+    fields = (control / "control").read_text()
+    assert "Package: tempcomp-tau-apu-0\n" in fields
+    assert "Depends: chrony (>= 4." in fields and "+tau" in fields
+    assert "Conflicts: tempcomp-filter-apu-0\n" in fields
+    assert "@" not in fields.replace("ch@murgatroid.com", "")
+
+
+@pytest.mark.skipif(shutil.which("dpkg-deb") is None, reason="needs dpkg-deb")
 def test_the_holdover_package_holds_its_script_units_and_settings(
     tmp_path: Path,
 ) -> None:

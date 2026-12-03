@@ -4,24 +4,30 @@
 # Builds the tempcomp-filter package, or with --host a host's settings
 # package, tempcomp-filter-HOST, from tools/hosts/HOST: its filter settings
 # and its chrony.conf tempcomp line; or with --holdover test 3's
-# tempcomp-holdover.
+# tempcomp-holdover; or with --tau a host's tempcomp-tau-HOST, its tempcomp
+# line for a chronyd with the tau option (tools/build_chrony_deb.sh).
 #
-# Usage: tools/build_deb.sh [--host HOST | --holdover] [OUTPUT_DIRECTORY]
-#        (default dist)
+# Usage: tools/build_deb.sh [--host HOST | --tau HOST | --holdover]
+#        [OUTPUT_DIRECTORY]   (default dist)
 
 set -euo pipefail
 
-readonly VERSION=0.1.10
+readonly VERSION=0.2.0
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 readonly TOOLS
 readonly HOST_SETTINGS=/etc/tempcomp-filter.d/host.conf
 readonly CHRONY_CONF=/etc/chrony/conf.d/tempcomp-filter.conf
 readonly HOLDOVER_SETTINGS=/etc/tempcomp-holdover.conf
+readonly TAU_CONF=/etc/chrony/conf.d/tempcomp-tau.conf
+# shellcheck source=chrony/debian-version
+source "${TOOLS}/../chrony/debian-version"
+# The patched chrony's version.
+readonly CHRONY="${CHRONY_VERSION}${CHRONY_SUFFIX}"
 
-# Writes the package's control file from template $1 for package $2.
+# Writes the package's control file from template $1 for host $2, if any.
 control() {
-  sed -e "s/@VERSION@/${VERSION}/g" -e "s/@HOST@/${2#tempcomp-filter-}/g" \
-    "$1" > "${root}/DEBIAN/control"
+  sed -e "s/@VERSION@/${VERSION}/g" -e "s/@HOST@/${2:-}/g" \
+    -e "s/@CHRONY@/${CHRONY}/g" "$1" > "${root}/DEBIAN/control"
 }
 
 filter() {
@@ -30,7 +36,7 @@ filter() {
     "${root}/lib/systemd/system/tempcomp-filter.service"
   install -D -m 644 "${TOOLS}/tempcomp-filter.default" \
     "${root}/etc/default/tempcomp-filter"
-  control "${TOOLS}/deb/control" tempcomp-filter
+  control "${TOOLS}/deb/control"
   echo /etc/default/tempcomp-filter > "${root}/DEBIAN/conffiles"
   install -m 755 "${TOOLS}/deb/postinst" "${TOOLS}/deb/prerm" \
     "${TOOLS}/deb/postrm" "${root}/DEBIAN/"
@@ -40,10 +46,17 @@ host() {
   local name=$1 source="${TOOLS}/hosts/$1"
   install -D -m 644 "${source}/tempcomp-filter" "${root}${HOST_SETTINGS}"
   install -D -m 644 "${source}/tempcomp-filter.conf" "${root}${CHRONY_CONF}"
-  control "${TOOLS}/deb/host/control" "tempcomp-filter-${name}"
+  control "${TOOLS}/deb/host/control" "${name}"
   printf '%s\n' "${HOST_SETTINGS}" "${CHRONY_CONF}" > "${root}/DEBIAN/conffiles"
   install -m 755 "${TOOLS}/deb/host/postinst" \
     "${root}/DEBIAN/"
+}
+
+tau() {
+  local name=$1
+  install -D -m 644 "${TOOLS}/hosts/${name}/tempcomp-tau.conf" "${root}${TAU_CONF}"
+  control "${TOOLS}/deb/tau/control" "${name}"
+  echo "${TAU_CONF}" > "${root}/DEBIAN/conffiles"
 }
 
 holdover() {
@@ -55,7 +68,7 @@ holdover() {
     "${root}/lib/systemd/system/tempcomp-holdover.timer"
   install -D -m 644 "${TOOLS}/tempcomp-holdover.conf" \
     "${root}${HOLDOVER_SETTINGS}"
-  control "${TOOLS}/deb/holdover/control" tempcomp-holdover
+  control "${TOOLS}/deb/holdover/control"
   echo "${HOLDOVER_SETTINGS}" > "${root}/DEBIAN/conffiles"
   install -m 755 "${TOOLS}/deb/holdover/postinst" \
     "${TOOLS}/deb/holdover/prerm" "${TOOLS}/deb/holdover/postrm" \
@@ -68,6 +81,11 @@ main() {
     host_name=$2
     name="tempcomp-filter-${host_name}"
     build=host
+    shift 2
+  elif [[ ${1:-} == --tau ]]; then
+    host_name=$2
+    name="tempcomp-tau-${host_name}"
+    build=tau
     shift 2
   elif [[ ${1:-} == --holdover ]]; then
     name=tempcomp-holdover
@@ -83,6 +101,7 @@ main() {
   install -d "${root}/DEBIAN"
   case "${build}" in
     host) host "${host_name}" ;;
+    tau) tau "${host_name}" ;;
     holdover) holdover ;;
     *) filter ;;
   esac

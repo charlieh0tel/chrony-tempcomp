@@ -1,0 +1,5 @@
+# The Debian chrony that tools/build_chrony_deb.sh patches, and that
+# tools/build_deb.sh --tau requires: apu-0's.
+CHRONY_RELEASE=trixie
+CHRONY_VERSION=4.6.1-3+deb13u2
+CHRONY_SUFFIX=+tau1
