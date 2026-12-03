@@ -106,7 +106,9 @@ and the feed tempcomp-filter had that day (`--tau`, `--alternate-tau`):
 each hour, then by feed at the end the RMS of each, of their difference,
 and real's slope on predicted.  With `--chrony-logs` and `--source`, a
 second prediction holds chronyd's own last frequency estimate from
-tracking.log instead of the replay's mean of the 15 minutes before.
+tracking.log instead of the replay's mean of the 15 minutes before.  It
+then splits that prediction at the end, by feed: the line's term (the
+replay) and the estimate's (held less replay).
 
 `estimate_error.py` measures that estimate's error all day, not only at
 a loss: tracking.log's frequency against the recorder's frequency plus

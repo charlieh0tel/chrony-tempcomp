@@ -24,7 +24,8 @@ the frequency chronyd held instead, its loop's last estimate from
 frequency with the compensation undone, so the compensation's own steps
 are not in it).  Each hour's real and predictions, then by feed at the end
 for each prediction: the RMS of real, of it, of real less it, and real's
-least-squares slope on it.
+least-squares slope on it.  Then held's two terms by feed: the line's
+(replay) and the estimate's (held less replay), the RMS of each.
 """
 
 from __future__ import annotations
@@ -54,6 +55,10 @@ SETTINGS = Path(__file__).parent.parent / "tools" / "tempcomp-holdover.conf"
 # Seconds each side of an hour whose edges' median is the real error.
 HALF_MINUTE = 30
 MICROSECONDS = 1000
+# The series' names: the recorder's, and the predictions'.
+REAL = "real"
+REPLAY = "replay"
+HELD = "held"
 
 
 @dataclass(frozen=True)
@@ -172,19 +177,43 @@ def score(
         for hour in range(1, window.hours + 1)
     ]
     predicted = {
-        "replay": np.array([np.nan if value is None else value for value in replayed])
+        REPLAY: np.array([np.nan if value is None else value for value in replayed])
     }
     if tracking is not None:
         # A frequency held too high slows the clock: ppm times seconds, us.
         seconds = SECONDS_PER_HOUR * np.arange(1, window.hours + 1)
         excess = held_excess(tracking, window.start)
-        predicted["held"] = predicted["replay"] - excess * seconds
+        predicted[HELD] = predicted[REPLAY] - excess * seconds
     return Score(window, np.array(after) - at_start, predicted)
 
 
 def slope(real: np.ndarray, predicted: np.ndarray) -> float:
     """Least squares of real on predicted through the origin."""
     return float(np.sum(real * predicted) / np.sum(predicted * predicted))
+
+
+def label(tau: float | None) -> str:
+    return "all" if tau is None else f"{tau:.0f}"
+
+
+def at_end(
+    scores: Sequence[Score], tau: float | None, first: str, second: str
+) -> tuple[np.ndarray, np.ndarray]:
+    """Series `first` and `second` (REAL or a prediction's name) at the
+    end of each window under `tau` (None: all), where both are known."""
+
+    def ends(name: str) -> np.ndarray:
+        return np.array(
+            [
+                (s.real if name == REAL else s.predicted[name])[-1]
+                for s in scores
+                if tau is None or s.window.tau == tau
+            ]
+        )
+
+    one, other = ends(first), ends(second)
+    known = ~np.isnan(one) & ~np.isnan(other)
+    return one[known], other[known]
 
 
 def report(scores: Sequence[Score]) -> None:
@@ -210,23 +239,29 @@ def report(scores: Sequence[Score]) -> None:
         print(f"{when}  {score.window.tau:4.0f}  {cells}")
     print()
     print("at the end:  tau   n  rms real  rms predicted  rms real-predicted  slope")
-    feeds = sorted({score.window.tau for score in scores})
+    feeds = [*sorted({score.window.tau for score in scores}), None]
     for name in names:
         print(name)
-        for tau in [*feeds, None]:
-            chosen = [s for s in scores if tau is None or s.window.tau == tau]
-            real = np.array([s.real[-1] for s in chosen])
-            predicted = np.array([s.predicted[name][-1] for s in chosen])
-            known = ~np.isnan(real) & ~np.isnan(predicted)
-            real, predicted = real[known], predicted[known]
-            label = "all" if tau is None else f"{tau:.0f}"
+        for tau in feeds:
+            real, predicted = at_end(scores, tau, REAL, name)
             if not len(real):
-                print(f"{label:>16}   0")
+                print(f"{label(tau):>16}   0")
                 continue
             print(
-                f"{label:>16}  {len(real):2d}  {rms(real):8.0f}"
+                f"{label(tau):>16}  {len(real):2d}  {rms(real):8.0f}"
                 f"  {rms(predicted):13.0f}  {rms(real - predicted):18.0f}"
                 f"  {slope(real, predicted):5.2f}"
+            )
+    if HELD not in names:
+        return
+    print()
+    print("held's terms at the end:  tau   n  rms line  rms estimate")
+    for tau in feeds:
+        line, held = at_end(scores, tau, REPLAY, HELD)
+        if len(line):
+            print(
+                f"{label(tau):>29}  {len(line):2d}  {rms(line):8.0f}"
+                f"  {rms(held - line):12.0f}"
             )
 
 

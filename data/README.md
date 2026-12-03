@@ -217,6 +217,8 @@ they are; `xz -dk` a recording first.  `*-1201.txt` are on these:
 
 - `holdover-score-apu-0-1201.txt`: all 12 holdovers, 7 raw and 5
   filtered; it supersedes `holdover-score-apu-0-1129.txt`.
+  Its last table splits held's prediction: the estimate's term is 465
+  us RMS raw and 167 filtered, the line's 168 and 385.
 - `estimate-error-apu-0-1201.txt`, `estimate-error-draws-1201.txt`:
   11-28 to 11-30, raw, filtered, raw; 12-01 is too short a day.  They
   supersede the `-1129` pair.
