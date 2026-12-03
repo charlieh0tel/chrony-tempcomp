@@ -17,12 +17,13 @@ temperature.
   source noselect for part of each cycle and given back after;
   `tools/build_deb.sh --holdover` packages it as `tempcomp-holdover`,
   which needs chrony 4.4 or later (`chronyc selectopts`).
-- [`chrony/`](chrony): the `tau` option for chrony's `tempcomp`, a patch
-  on 4.6.1.  `tools/build_chrony_deb.sh` builds Debian's chrony with it
-  in a container (needs docker; `chrony/debian-version` names the
-  release and version), and `tools/build_deb.sh --tau HOST` a host's
-  `tempcomp` line with the option as `tempcomp-tau-HOST`, in place of
-  the filter and its host package.
+- The `tau` option for chrony's `tempcomp` is in a fork,
+  <https://github.com/charlieh0tel/chrony>: `tempcomp-tau` on chrony's
+  master, for upstream; `tempcomp-tau-4.6.1` on that release; and
+  `debian/trixie-tau`, whose `packaging/build_deb.sh` and CI build
+  Debian's chrony with it.  `tools/build_deb.sh --tau HOST` packages a
+  host's `tempcomp` line with the option as `tempcomp-tau-HOST`, in
+  place of the filter and its host package.
 - [docs/design.md](docs/design.md): why chrony's `tempcomp` fed a raw
   sensor reading fails when the sensor is away from the crystal, or
   noisy and coarse; how the lag is found; a filter program to feed it
