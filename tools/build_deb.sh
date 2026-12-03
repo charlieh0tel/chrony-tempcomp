@@ -12,17 +12,18 @@
 
 set -euo pipefail
 
-readonly VERSION=0.2.0
+readonly VERSION=0.2.1
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 readonly TOOLS
 readonly HOST_SETTINGS=/etc/tempcomp-filter.d/host.conf
 readonly CHRONY_CONF=/etc/chrony/conf.d/tempcomp-filter.conf
 readonly HOLDOVER_SETTINGS=/etc/tempcomp-holdover.conf
 readonly TAU_CONF=/etc/chrony/conf.d/tempcomp-tau.conf
-# The chrony with the tau option that --tau requires: CHRONY_VERSION in
-# packaging/debian-version on https://github.com/charlieh0tel/chrony's
-# debian/trixie-tau.
-readonly CHRONY_VERSION=4.6.1-3+tau1+deb13u2
+# The chrony with the tau option that --tau requires: CHRONY_SOURCE and
+# CHRONY_REVISION in packaging/debian-version on
+# https://github.com/charlieh0tel/chrony's debian/tau, whose builds for
+# each release (+deb12, +deb13) sort above it.
+readonly CHRONY_VERSION=4.9-2~tau1
 
 # Writes the package's control file from template $1 for host $2, if any.
 control() {
