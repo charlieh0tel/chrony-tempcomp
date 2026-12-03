@@ -21,13 +21,11 @@ readonly HOLDOVER_SETTINGS=/etc/tempcomp-holdover.conf
 readonly TAU_CONF=/etc/chrony/conf.d/tempcomp-tau.conf
 # shellcheck source=chrony/debian-version
 source "${TOOLS}/../chrony/debian-version"
-# The patched chrony's version.
-readonly CHRONY="${CHRONY_VERSION}${CHRONY_SUFFIX}"
 
 # Writes the package's control file from template $1 for host $2, if any.
 control() {
   sed -e "s/@VERSION@/${VERSION}/g" -e "s/@HOST@/${2:-}/g" \
-    -e "s/@CHRONY@/${CHRONY}/g" "$1" > "${root}/DEBIAN/control"
+    -e "s/@CHRONY@/${CHRONY_VERSION}/g" "$1" > "${root}/DEBIAN/control"
 }
 
 filter() {
