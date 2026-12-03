@@ -361,9 +361,14 @@ next.
       filter read it, `tau` 180 on apu-0 and 300 on draws, in place of
       `tempcomp-filter` and its host package.  Chrony's version and
       the patch change together on each host, by choice: no days on
-      4.9 with the filter between.  Not yet installed.  To do: a few
-      days against the filter's (`estimate_error.py`: 4.6 ppb on
-      apu-0's 11-29); then the patch sent with the case.
+      4.9 with the filter between.  Installed on both on 2026-12-03,
+      chronyd restarted at 05:44 UTC.  The first hours (06:00 to 15:30
+      UTC, `tracking.log`) match the filter's same hours and not the
+      raw day's between: apu-0's offset RMS 8 ns filtered (12-01), 182
+      raw (12-02), 9 with `tau`; draws's 372, 934, 335.  To do: 12-04
+      to 12-06 against the filter's (`estimate_error.py`: 4.6 ppb on
+      apu-0's 11-29, 8.1 on draws's); then the patch sent with the
+      case.
    chronyd itself steadied when it began reading the filter
    (`tracking.log`, 2 h ending 10 min before chronyd's restart and 2 h
    starting 30 min after the switch, clear of the install and the
