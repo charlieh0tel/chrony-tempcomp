@@ -1,0 +1,6 @@
+wander of the crystal about its fit, ppb, over 21 held-out days
+fit               hours  spread     1 h     4 h
+sensor              410    33.2    20.0    36.5
+sensor and room     409    22.9    17.1    30.4
+
+per degree C: sensor -164 ppb at its mean, room -25 ppb

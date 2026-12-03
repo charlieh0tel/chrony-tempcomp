@@ -86,6 +86,8 @@ def test_read_ambient_takes_only_the_room_in_order(tmp_path: Path) -> None:
     at, value = pps_cycles.read_ambient(str(path))
     assert at.tolist() == [1.0, 2.0]
     assert value.tolist() == [20.0, 21.0]
+    _, other = pps_cycles.read_ambient(str(path), 2)
+    assert other.tolist() == [99.0]
 
 
 def test_usable_drops_a_span_and_its_margin_and_unknown_bins() -> None:
