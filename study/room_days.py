@@ -4,7 +4,7 @@
 days, beyond its sensor.
 
 Usage:
-  room_days.py reduce DB -o ROOM.npz
+  room_days.py reduce DB -o ROOM.npz [--sensor-id N]
   room_days.py report ROOM.npz HOST.npz ...
 
 Each whole day is predicted from the others, its lags chosen on the others
@@ -19,7 +19,7 @@ from collections.abc import Hashable, Sequence
 
 import numpy as np
 from common import MAD_SIGMA, design, lag
-from pps_cycles import SECONDS_PER_MINUTE, read_ambient
+from pps_cycles import AMBIENT_SENSOR_ID, SECONDS_PER_MINUTE, read_ambient
 
 SECONDS_PER_DAY = 86400
 # Seconds per sample, as fetch.py's buckets and the room's reduced record.
@@ -36,6 +36,8 @@ ROOM_LAGS = (0, 5, 10, 20, 30, 60, 90, 120, 180)
 # Fewer held-out days than this say nothing.
 MIN_DAYS = 3
 MILLIDEGREES = 1000.0
+# reduce keeps no minute further than this many seconds from a reading.
+REDUCE_GAP = 600
 
 
 def rms(error: np.ndarray) -> float:
@@ -193,9 +195,19 @@ def host_name(path: str) -> str:
     return path.rsplit("/", 1)[-1].removesuffix(".npz")
 
 
+def near(grid: np.ndarray, at: np.ndarray) -> np.ndarray:
+    """Which of `grid` are within REDUCE_GAP seconds of one of `at`,
+    sorted."""
+    after = np.clip(np.searchsorted(at, grid), 1, len(at) - 1)
+    distance = np.minimum(np.abs(at[after] - grid), np.abs(at[after - 1] - grid))
+    close: np.ndarray = distance <= REDUCE_GAP
+    return close
+
+
 def reduce_room(args: argparse.Namespace) -> None:
-    at, value = read_ambient(args.database)
+    at, value = read_ambient(args.database, args.sensor_id)
     grid = np.arange(at[0] - at[0] % STEP, at[-1], STEP, dtype=float)
+    grid = grid[near(grid, at)]
     np.savez_compressed(args.output, at=grid, value=np.interp(grid, at, value))
 
 
@@ -207,6 +219,12 @@ def main() -> None:
     )
     reducing.add_argument("database", help="a copy of the sensor database")
     reducing.add_argument("-o", dest="output", required=True)
+    reducing.add_argument(
+        "--sensor-id",
+        type=int,
+        default=AMBIENT_SENSOR_ID,
+        help="the room's sensor in the database",
+    )
     reporting = commands.add_parser(
         "report", help="held-out days, with and without the room"
     )

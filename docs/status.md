@@ -281,9 +281,15 @@ next.
       filtered, which is the windows', not the feed's.  The second
       outweighed the first: real errors were 422 us RMS raw, 445 filtered.
       12 windows cannot compare the feeds by real holdover; the model,
-      checked to 71 us, can.  That second part wanders about 25 ppb
-      between 6 h blocks on apu-0, with no clear tie to temperature (a
-      look at block medians, no tool yet): `tau` does not touch it.
+      checked to 71 us, can.  `tau` does not touch that second part.
+      `study/wander.py` (`data/wander-*.txt`) measures it: about the
+      lagged sensor's fit, each day predicted from the others, the
+      crystal's hourly medians change 20 ppb RMS in 1 h and 36 in 4 h
+      on apu-0 (21 days), 16 and 26 on draws (5 days).  The room's
+      temperature through a 10 min lag, from the sensor by each host,
+      takes a sixth of the 4 h change (apu-0 36.5 to 30.4, draws 26.5
+      to 22.4 with shack's sensor), at -25 and -22 ppb per degree C;
+      apu-0's room does nothing for draws.  The rest is unexplained.
       The feed sets the first part (`study/estimate_error.py`,
       `data/estimate-error-*.txt`): chronyd's estimate against the
       recorder's crystal plus compensation, the spread of each update's
