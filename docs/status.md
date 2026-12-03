@@ -339,6 +339,25 @@ next.
       so `tau` is needed either way.  Untested; it wants a patched
       chronyd on a host, and the maintainer may have kept tempcomp out on
       purpose.
+      The first patch is written (2026-12-02):
+      `chrony/0001-tempcomp-add-tau-option.patch`, on 4.6.1, as decided,
+      but with `tau` 0, no filter, the default, so a host without the
+      option is as before, and no explicit restart after a gap: the
+      weight from the elapsed time is 1 after a long one.
+      `tempcomp.log` takes the filtered temperature, its layout kept.
+      Checked by hand: a 1 degree step through `tau 10` read each
+      second moves 9.5% the first second; both forms parse with and
+      without the option, and a bad option or value is fatal.  No test
+      in chrony's own suites yet.  `tools/build_chrony_deb.sh` builds
+      Debian's chrony with it in a container (trixie's
+      4.6.1-3+deb13u2 as `+tau1`, which sorts below Debian's next
+      update, so the host holds the package); `tools/build_deb.sh --tau
+      apu-0` builds `tempcomp-tau-apu-0`, the line on the sensor itself,
+      read every 5 s as the filter read it, `tau 180`, in place of
+      `tempcomp-filter` and its host package.  Not yet on apu-0.  To
+      do there: a few days against the filter's (`estimate_error.py`:
+      4.6 ppb on 11-29); then the patch rebased on chrony's master and
+      sent with the case.
    chronyd itself steadied when it began reading the filter
    (`tracking.log`, 2 h ending 10 min before chronyd's restart and 2 h
    starting 30 min after the switch, clear of the install and the
