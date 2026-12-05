@@ -367,8 +367,27 @@ next.
       raw day's between: apu-0's offset RMS 8 ns filtered (12-01), 182
       raw (12-02), 9 with `tau`; draws's 372, 934, 335.  To do: 12-04
       to 12-06 against the filter's (`estimate_error.py`: 4.6 ppb on
-      apu-0's 11-29, 8.1 on draws's); then the patch sent with the
-      case.
+      apu-0's 11-29, 8.1 on draws's), draws's days 12-04, 12-06 and
+      12-07 (it lost power at 00:46 UTC on 12-05; recorder back at
+      03:06), each with and without the furnace's hours; then the
+      patch sent with the case, the furnace's result in it.
+      The furnace's vent by the hosts cycles the room every 50 min or
+      so (apu-0's ambient sensor: up 6 C in minutes), 12-03 13:40 to
+      19:40 and 12-04 04:20 to 17:40 UTC, and chronyd's frequency
+      cycles with it on both, 0.3 of the compensation's swing (17 ppb
+      SD on apu-0, 28 on draws, 5 to 90 min).  Not the patch's: the
+      userspace filter left the same share on 11-27 and 12-01.  The
+      room's heat reaches the crystal before the sensor, where the
+      host's own load reaches the sensor first, so the lag is late for
+      it (`study/cycle.py`, `data/cycle-*.txt`, the recorder's minutes
+      about a refit line): on apu-0 the sensor unlagged or through 60
+      s leaves the quiet hours' 6 ppb, through its 180 s 14.8; on draws
+      no lag clears it (19.4 at 180 s, 22.4 at its 300), and apu-0's
+      ambient as a second term takes that to 12 to 15.  A shorter lag
+      costs steps (`data/filter-gain-*-1205.txt`): apu-0 at 60 s, 3.8
+      ppb against 1.6; draws at 180 s, 3.5 against 2.3.  Locked
+      stability comes first, so both lines may shorten; undecided.
+      The ambient term is for study only.
    chronyd itself steadied when it began reading the filter
    (`tracking.log`, 2 h ending 10 min before chronyd's restart and 2 h
    starting 30 min after the switch, clear of the install and the
