@@ -1,0 +1,45 @@
+the crystal's frequency about its fit, 5 to 91 min, SD in ppb over each span
+fit                           span  1  span  2
+off                              60.4     15.4
+sensor    0                      28.1      9.3
+  room    0   -1 ppb/C           29.4      9.3
+  room  120   -2 ppb/C           30.1      9.2
+  room  300   -4 ppb/C           32.6      9.0
+  room  600  -11 ppb/C           33.7      8.5
+  room 1200  -20 ppb/C           29.1      8.0
+sensor   60                      24.9      8.5
+  room    0   -3 ppb/C           27.9      8.3
+  room  120   -3 ppb/C           28.4      8.3
+  room  300   -5 ppb/C           30.1      8.1
+  room  600  -11 ppb/C           30.9      7.7
+  room 1200  -19 ppb/C           26.8      7.3
+sensor  120                      21.0      8.2
+  room    0   -5 ppb/C           25.0      7.9
+  room  120   -5 ppb/C           25.8      7.8
+  room  300   -7 ppb/C           27.0      7.8
+  room  600  -11 ppb/C           27.1      7.5
+  room 1200  -17 ppb/C           23.7      7.3
+sensor  180                      19.4      8.4
+  room    0   -8 ppb/C           21.6      8.1
+  room  120   -8 ppb/C           23.2      8.0
+  room  300   -9 ppb/C           24.8      8.0
+  room  600  -12 ppb/C           24.7      7.9
+  room 1200  -16 ppb/C           21.9      7.7
+sensor  300                      22.4      9.2
+  room    0  -12 ppb/C           15.2      8.9
+  room  120  -13 ppb/C           17.3      8.9
+  room  300  -14 ppb/C           20.9      8.9
+  room  600  -15 ppb/C           22.7      8.8
+  room 1200  -16 ppb/C           22.4      8.8
+sensor  450                      29.8     10.1
+  room    0  -16 ppb/C           13.2      9.9
+  room  120  -17 ppb/C           12.3      9.9
+  room  300  -18 ppb/C           16.2      9.9
+  room  600  -17 ppb/C           22.1      9.9
+  room 1200  -14 ppb/C           27.0      9.9
+sensor  600                      36.3     10.7
+  room    0  -17 ppb/C           17.4     10.7
+  room  120  -18 ppb/C           13.0     10.7
+  room  300  -20 ppb/C           13.8     10.7
+  room  600  -18 ppb/C           23.3     10.6
+  room 1200  -14 ppb/C           31.7     10.6

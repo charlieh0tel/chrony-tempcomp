@@ -245,3 +245,34 @@ draws its GPS outage:
 - draws, the 5 days shack's sensor covers: 26.5 to 22.4 ppb; -22 ppb
   per degree C.  With apu-0's room instead, 19 days: no gain (23.6 to
   23.9, -4 ppb per degree C).
+
+`2026-12-05/` holds each host's recording of 11-28 as copied at 03:08
+UTC on 2026-12-05 (draws's ends at 00:46: it lost power, and its next
+recording starts at 03:06), and `ambient-apu-0.npz`: the TEMPer stick by
+apu-0 by the minute from 11-28 02:00, as smartclock-web gives it
+(`http://apu-0:9980/api/sensors/history?quantity=temperature`, each
+value the mean of its minute's readings), in `room_days.py reduce`'s
+layout.
+
+`cycle-apu-0.txt` and `cycle-draws.txt` are `study/cycle.py` on them,
+the first span the furnace's cycling of 12-04 04:30 to 17:30 UTC, the
+second the quiet 12-02 06:00 to 12-03 12:00:
+
+    cycle.py pps-20261128T*.csv --sensor /sys/class/hwmon/hwmon0/temp1_input \
+        --spans 1796358600:1796405400 1796191200:1796299200 \
+        --room 2026-12-05/ambient-apu-0.npz
+
+- apu-0: the cycle is 49 ppb uncompensated; the sensor at a lag of 0 or
+  60 s leaves 5.9 and 5.5, the quiet span's floor; at its installed 180
+  s, 14.8.  The room through 300 s takes that to 5.8.
+- draws: 60 ppb uncompensated; no lag clears it (19.4 at 180 s, 22.4 at
+  its installed 300 s; quiet 8.4 and 9.2).  With the room, 15.2 (300 s,
+  room unlagged) and 12.3 at best (450 s, room through 120 s).
+
+`filter-gain-apu-0-1205.txt` and `filter-gain-draws-1205.txt` are
+`study/filter_gain.py` on the same recordings with each host's installed
+line (`--taus 0 30 60 90 120 180 300` and `0 60 120 180 300 450`): what a
+shorter lag costs in the compensation's steps.  apu-0 at 60 s against
+180: RMS 22.4 against 22.6 ppb, 19.1 against 23.7 on 12-04, steps 3.8
+against 1.6 ppb.  draws at 180 s against 300: 28.4 against 29.0, 29.8
+against 32.5 on 12-04, steps 3.5 against 2.3.
