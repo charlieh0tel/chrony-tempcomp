@@ -124,6 +124,12 @@ and 4 h.  With `--room` (`room_days.py reduce`, `--sensor-id` for a
 database whose room is not sensor 1; it keeps no minute more than 10 min
 from a reading) it adds the room's temperature through its own lag.
 
+`cycle.py` measures what a cycle of the room's heat (a furnace's, some
+50 minutes) leaves in the crystal's frequency: the same fit over all of
+the recordings at each sensor lag, the residual between moving means of
+5 and 91 minutes, and its SD over each of `--spans`.  With `--room`, each
+fit again with the room's temperature through each of `--room-taus`.
+
 `smoothing.py` asks what a fitted lag is, on a host's one-minute
 buckets: a causal lag against the same smoothing with no delay and a
 pure delay; simulated crystals of known lag as a control; and a second,
