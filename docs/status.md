@@ -365,12 +365,16 @@ next.
       chronyd restarted at 05:44 UTC.  The first hours (06:00 to 15:30
       UTC, `tracking.log`) match the filter's same hours and not the
       raw day's between: apu-0's offset RMS 8 ns filtered (12-01), 182
-      raw (12-02), 9 with `tau`; draws's 372, 934, 335.  To do: 12-04
-      to 12-06 against the filter's (`estimate_error.py`: 4.6 ppb on
-      apu-0's 11-29, 8.1 on draws's), draws's days 12-04, 12-06 and
-      12-07 (it lost power at 00:46 UTC on 12-05; recorder back at
-      03:06), each with and without the furnace's hours; then the
-      patch sent with the case, the furnace's result in it.
+      raw (12-02), 9 with `tau`; draws's 372, 934, 335.  apu-0's
+      12-04 to 12-06 (`estimate_error.py`,
+      `data/estimate-error-apu-0-1207*.txt`): spread 8.4, 5.6 and 5.6
+      ppb, against the filter's 4.6 on 11-29 and the raw 22.5 on
+      12-02; without the furnace's hours 3.6, 4.9 and 5.2, in them
+      14.6, 7.7 and 8.1.  So `tau` matches the filter but for the
+      furnace.  To do: draws's days 12-04, 12-06 and 12-07 (it lost
+      power at 00:46 UTC on 12-05; recorder back at 03:06) against
+      the filter's 8.1, with and without the furnace's hours; then
+      the patch sent with the case, the furnace's result in it.
       The furnace's vent by the hosts cycles the room every 50 min or
       so (apu-0's ambient sensor: up 6 C in minutes), 12-03 13:40 to
       19:40 and 12-04 04:20 to 17:40 UTC, and chronyd's frequency
