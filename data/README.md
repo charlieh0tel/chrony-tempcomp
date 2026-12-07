@@ -276,3 +276,19 @@ shorter lag costs in the compensation's steps.  apu-0 at 60 s against
 180: RMS 22.4 against 22.6 ppb, 19.1 against 23.7 on 12-04, steps 3.8
 against 1.6 ppb.  draws at 180 s against 300: 28.4 against 29.0, 29.8
 against 32.5 on 12-04, steps 3.5 against 2.3.
+
+`2026-12-07/` holds apu-0's chronyd logs, recording of 11-28 and
+`sourcestats.log` as copied on 2026-12-07 UTC, and `furnace.spans`: the
+furnace's hours, where the ambient sensor's 5 to 90 min band has an SD
+over 0.5 C, with 30 min either side.  `estimate-error-apu-0-1207.txt` is
+`study/estimate_error.py` on them, apu-0 on chrony 4.9 with `tau 180`
+from 12-03 05:44 UTC; `-quiet` leaves the furnace's hours out and
+`-furnace` leaves out all else:
+
+    estimate_error.py chrony pps-20261128T020945.csv \
+        --sensor /sys/class/hwmon/hwmon0/temp1_input --source PPS \
+        [--exclude $(cat 2026-12-07/furnace.spans)]
+
+- 12-04, 12-05, 12-06: spread 8.4, 5.6 and 5.6 ppb; 3.6, 4.9 and 5.2
+  without the furnace's hours; 14.6, 7.7 and 8.1 in them.  The userspace
+  filter's 11-29 was 4.6, the raw 12-02 22.5.
