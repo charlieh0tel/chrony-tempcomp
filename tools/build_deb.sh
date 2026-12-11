@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-readonly VERSION=0.2.2
+readonly VERSION=0.2.3
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 readonly TOOLS
 readonly HOST_SETTINGS=/etc/tempcomp-filter.d/host.conf
