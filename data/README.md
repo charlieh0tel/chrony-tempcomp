@@ -292,3 +292,22 @@ from 12-03 05:44 UTC; `-quiet` leaves the furnace's hours out and
 - 12-04, 12-05, 12-06: spread 8.4, 5.6 and 5.6 ppb; 3.6, 4.9 and 5.2
   without the furnace's hours; 14.6, 7.7 and 8.1 in them.  The userspace
   filter's 11-29 was 4.6, the raw 12-02 22.5.
+
+`2026-12-11/` holds draws's chronyd logs (the current and `.1`),
+its recording of 12-05 and `sourcestats.log` as copied at 04:12 UTC on
+2026-12-11 (its recording of 11-28 is whole in `2026-12-05/`);
+`ambient-apu-0.npz`, the same sensor from 12-02 00:00; and
+`furnace.spans`, the furnace's hours to then, taken as before.
+`estimate-error-draws-1211.txt` is `study/estimate_error.py` on them,
+draws on chrony 4.9 with `tau 300` from 12-03 05:44 UTC; `-quiet` and
+`-furnace` as apu-0's:
+
+    estimate_error.py chrony pps-20261128T020704.csv pps-20261205T030600.csv \
+        --sensor /sys/class/hwmon/hwmon0/temp1_input --source GPS \
+        [--exclude $(cat 2026-12-11/furnace.spans)]
+
+- 12-04 to 12-10: spread 15.3, 12.1, 11.1, 17.6, 13.0, 9.8 and 9.3 ppb
+  (the furnace off all of 12-09).  Without the furnace's hours 7.7 to
+  9.9, the userspace filter's (8.0 on 11-29, 6.2 on 12-01).  In them
+  20.5 to 31.1 on the four days with enough: no better than the raw
+  sensor's 20.1 and 25.4.

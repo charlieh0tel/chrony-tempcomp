@@ -371,10 +371,12 @@ next.
       ppb, against the filter's 4.6 on 11-29 and the raw 22.5 on
       12-02; without the furnace's hours 3.6, 4.9 and 5.2, in them
       14.6, 7.7 and 8.1.  So `tau` matches the filter but for the
-      furnace.  To do: draws's days 12-04, 12-06 and 12-07 (it lost
-      power at 00:46 UTC on 12-05; recorder back at 03:06) against
-      the filter's 8.1, with and without the furnace's hours; then
-      the patch sent with the case, the furnace's result in it.
+      furnace.  draws's 12-04 to 12-10
+      (`data/estimate-error-draws-1211*.txt`; it lost power at 00:46
+      UTC on 12-05, recorder back at 03:06): 9.3 to 17.6 ppb; without
+      the furnace's hours 7.7 to 9.9, the filter's (8.0 and 6.2); in
+      them 20.5 to 31.1, the raw sensor's figure (20.1 and 25.4).  To
+      do: the patch sent with the case, the furnace's result in it.
       The furnace's vent by the hosts cycles the room every 50 min or
       so (apu-0's ambient sensor: up 6 C in minutes), 12-03 13:40 to
       19:40 and 12-04 04:20 to 17:40 UTC, and chronyd's frequency
@@ -390,7 +392,9 @@ next.
       ambient as a second term takes that to 12 to 15.  A shorter lag
       costs steps (`data/filter-gain-*-1205.txt`): apu-0 at 60 s, 3.8
       ppb against 1.6; draws at 180 s, 3.5 against 2.3.  Locked
-      stability comes first, so both lines may shorten; undecided.
+      stability comes first, so apu-0's line goes to `tau` 60
+      (`tempcomp-tau-apu-0` 0.2.2), to be scored as 180 was, 120 if
+      the quiet hours lose by it; draws's may shorten once scored.
       The ambient term is for study only.
    chronyd itself steadied when it began reading the filter
    (`tracking.log`, 2 h ending 10 min before chronyd's restart and 2 h
