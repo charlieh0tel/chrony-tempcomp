@@ -393,8 +393,16 @@ next.
       costs steps (`data/filter-gain-*-1205.txt`): apu-0 at 60 s, 3.8
       ppb against 1.6; draws at 180 s, 3.5 against 2.3.  Locked
       stability comes first, so apu-0's line goes to `tau` 60
-      (`tempcomp-tau-apu-0` 0.2.2), to be scored as 180 was, 120 if
-      the quiet hours lose by it; draws's may shorten once scored.
+      (`tempcomp-tau-apu-0` 0.2.2, installed 2026-12-11 at about
+      04:15 UTC), to be scored as 180 was, 120 if the quiet hours lose
+      by it; and draws's to 180 (`tempcomp-tau-draws` 0.2.3), which
+      leaves 19.4 of the cycle.  draws's crystal answers a burst of
+      load in tens of seconds too: twice on 12-10 (10:59 and 14:05
+      UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a
+      core busy for a minute or two warmed the sensor 4 to 5 C
+      and took the crystal 0.5 ppm in 20 to 40 s, and chronyd's
+      offset to 7 and 10 us, the compensation through 300 s far
+      behind.
       The ambient term is for study only.
    chronyd itself steadied when it began reading the filter
    (`tracking.log`, 2 h ending 10 min before chronyd's restart and 2 h
