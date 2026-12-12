@@ -394,9 +394,14 @@ next.
       ppb against 1.6; draws at 180 s, 3.5 against 2.3.  Locked
       stability comes first, so apu-0's line goes to `tau` 60
       (`tempcomp-tau-apu-0` 0.2.2, installed 2026-12-11 at about
-      04:15 UTC), to be scored as 180 was, 120 if the quiet hours lose
-      by it; and draws's to 180 (`tempcomp-tau-draws` 0.2.3), which
-      leaves 19.4 of the cycle.  draws's crystal answers a burst of
+      04:15 UTC), 120 if the quiet hours lose by it; and draws's to
+      180 (`tempcomp-tau-draws` 0.2.3, installed 12-11 at 17:16 UTC),
+      which leaves 19.4 of the cycle.  apu-0's quiet hours did lose:
+      in 36 h at 60 s (chronymon's minutes) its offset RMS was 9.3 ns
+      against 3.5 at 180, at like sensor temperatures, and its skew
+      4.3 ppb against 1.8, for a cycle of 12.5 ppb against 18.4 in
+      the furnace's hours and not the replay's 5.5.  So to `tau` 120
+      (0.2.4) on 12-12.  draws's crystal answers a burst of
       load in tens of seconds too: twice on 12-10 (10:59 and 14:05
       UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a
       core busy for a minute or two warmed the sensor 4 to 5 C
