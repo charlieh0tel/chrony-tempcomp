@@ -100,7 +100,8 @@ def compensation(line: Sequence[float], value: np.ndarray) -> np.ndarray:
     """chrony's tempcomp formula, ppm (`get_tempcomp`, `tempcomp.c`)."""
     t0, k0, k1, k2 = line
     d = value - t0
-    return k0 + d * k1 + d * d * k2
+    ppm: np.ndarray = k0 + d * k1 + d * d * k2
+    return ppm
 
 
 def sample(times: np.ndarray, values: np.ndarray, ticks: np.ndarray) -> np.ndarray:

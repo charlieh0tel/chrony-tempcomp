@@ -92,7 +92,7 @@ def trailing_mean(values: np.ndarray, index: np.ndarray) -> np.ndarray:
 def kept(at: np.ndarray, settings: dict[str, int] | None) -> np.ndarray:
     """Which update times count: not just after midnight UTC, not in a
     holdover or settling after one."""
-    keep = at % SECONDS_PER_DAY >= SWITCH_SECONDS
+    keep: np.ndarray = at % SECONDS_PER_DAY >= SWITCH_SECONDS
     if settings is not None:
         phase = (at - settings["START"]) % settings["CYCLE"]
         within = (at >= settings["START"]) & (at < settings["END"] + SETTLE_SECONDS)

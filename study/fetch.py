@@ -27,11 +27,12 @@ def ask(base: str, path: str, query: dict[str, Any] | None = None) -> Any:
 
 
 def column(got: Any, name: str, table: str | None = None) -> list[float | None]:
-    return next(
+    means: list[float | None] = next(
         p["mean"]
         for p in got["plots"]
         if p["column"] == name and (table is None or p["table"] == table)
     )
+    return means
 
 
 def fetch(host: str, days: float) -> None:
