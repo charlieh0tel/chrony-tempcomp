@@ -317,7 +317,7 @@ draws on chrony 4.9 with `tau 300` from 12-03 05:44 UTC; `-quiet` and
 logs from 12-19 only (those of 12-07 to 12-18 rotated away), its
 recording of 11-28 in two parts (`cat pps-20261128T020945.csv.xz.0? |
 xz -d`); draws's logs from 12-06 and its recording of 12-05.
-`ambient-apu-0.npz` is the same sensor from 12-11 00:00, and
+`ambient-apu-0.npz` is the same sensor from 11-28 02:00, and
 `furnace.spans` the furnace's hours from 12-03 to then, taken as
 before.  `estimate-error-apu-0-1223*.txt` and
 `estimate-error-draws-1223*.txt` are `study/estimate_error.py` on them
@@ -330,3 +330,27 @@ as before, apu-0 with `tau 120` from 12-12 18:49 UTC and draws with
 - draws, 12-11 to 12-23: 9.1 to 23.9; 8.4 to 13.1 without, 14.3 to
   39.9 in them on the six days with enough.  At 300 s: 7.7 to 9.9 and
   20.5 to 31.1.
+
+`cycle-apu-0-1223.txt` and `cycle-draws-1223.txt` are `study/cycle.py`
+on each host's recordings to 12-23, the fit over all four weeks: five
+spans of the furnace's cycling (12-04 01:16, 12-07 02:33, 12-12 23:17,
+12-14 01:39 and 12-22 07:05 UTC, of 13 to 20 h) and the quiet 12-20:
+
+    cycle.py pps-*.csv --sensor /sys/class/hwmon/hwmon0/temp1_input \
+        --spans 1796346960:1796406480 1796610780:1796666640 1797117420:1797188400 \
+            1797212340:1797274680 1797923100:1797969180 1797724800:1797811200 \
+        --room 2026-12-23/ambient-apu-0.npz --room-taus 0 300
+
+- apu-0: the sensor through 60 s leaves 5 to 10 ppb of the first four
+  spans' cycle, through 180 s 13 to 16, through 300 s 21 to 24; the
+  quiet day 6 to 7.  12-22 leaves 21 at any lag (its PPS went for 35
+  min in that span).  With the sensor through 60 s the room adds
+  nothing.
+- draws: 15 to 26 through 60 s, 20 to 32 through 180 s, 24 to 52
+  through 300 s; the quiet day 10 to 12.  The room adds nothing at 60
+  s either.
+
+So the compensation follows the crystal better through a short lag
+while the room moves, where chronyd's loop did no better for it
+(`estimate-error-*-1223*.txt`): the short lag's noise costs the loop
+what the fit gains.
