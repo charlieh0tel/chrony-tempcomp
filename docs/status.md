@@ -432,7 +432,11 @@ next.
       it: `tempcomp-filter-apu-0` 0.2.6 in place of
       `tempcomp-tau-apu-0`, chronyd reading the filter's file every 5
       s as it read the sensor, so only the filter differs.  Installed
-      2026-12-24 at 06:30:16 UTC.
+      2026-12-24 at 06:30:16 UTC.  It runs three days, to the logs
+      archived on 12-26, and wins if the furnace's hours are better
+      than `tau` 180's and the others no worse; draws stays at `tau`
+      180 whatever it finds.  The filter's next form is a Rust daemon
+      (design, phase 1), started after the verdict.
       draws's crystal answers a burst of
       load in tens of seconds too: twice on 12-10 (10:59 and 14:05
       UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a
