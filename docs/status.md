@@ -401,7 +401,24 @@ next.
       against 3.5 at 180, at like sensor temperatures, and its skew
       4.3 ppb against 1.8, for a cycle of 12.5 ppb against 18.4 in
       the furnace's hours and not the replay's 5.5.  So to `tau` 120
-      (0.2.4) on 12-12.  draws's crystal answers a burst of
+      (0.2.4) on 12-12, 18:49 UTC.  Scored on 12-19 to 12-23
+      (`data/estimate-error-*-1223*.txt`), neither shorter lag earns
+      its place against the furnace.  apu-0 at 120 s: 4.9 to 8.0 ppb
+      without the furnace's hours against 180's 3.6 to 5.2, and 7.1
+      to 12.2 in them against 7.7 to 14.6; a fifth of the
+      compensation's swing reaches chronyd's frequency in the
+      furnace's hours at each of the three lags (0.24, 0.18, 0.21).
+      So apu-0 goes back to `tau` 180 (0.2.5).  draws at 180 s, 12-11
+      to 12-23: 8.4 to 13.1 without and 14.3 to 39.9 in them, against
+      300's 7.7 to 9.9 and 20.5 to 31.1; the share 0.26 against 0.33,
+      and apt's bursts cost 4.9 us at worst against 10.  It stays at
+      180.  The lag is not the lever for the room's heat; the room's
+      sensor as a second term is, and `tempcomp` reads one.  apu-0's
+      PPS went twice (12-22 17:05 to 17:40 and 12-23 07:44 to 08:30
+      UTC), chronyd on 10.0.0.239 meanwhile and 13 to 16 us off; not
+      looked into.  apu-0's chronyd logs of 12-07 to 12-18 rotated
+      away unarchived, so its 60 s has no score against the recorder.
+      draws's crystal answers a burst of
       load in tens of seconds too: twice on 12-10 (10:59 and 14:05
       UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a
       core busy for a minute or two warmed the sensor 4 to 5 C
