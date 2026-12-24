@@ -431,7 +431,8 @@ next.
       is tried live on apu-0 alone, draws staying at `tau` 180 beside
       it: `tempcomp-filter-apu-0` 0.2.6 in place of
       `tempcomp-tau-apu-0`, chronyd reading the filter's file every 5
-      s as it read the sensor, so only the filter differs.
+      s as it read the sensor, so only the filter differs.  Installed
+      2026-12-24 at 06:30:16 UTC.
       draws's crystal answers a burst of
       load in tens of seconds too: twice on 12-10 (10:59 and 14:05
       UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a
