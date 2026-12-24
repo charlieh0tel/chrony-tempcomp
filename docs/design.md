@@ -482,6 +482,23 @@ is the slow lag while the temperature is still and the fast one while
 it moves, which no single `tau` in chronyd can be;
 `filter_gain.py --adapt-fast` replays it.
 
+The shell script stays until a Rust daemon replaces it (decided
+2026-12-24; a Python rewrite, 0.3.0, was written and dropped, what runs
+on a host being Rust).  That daemon is a new crate in this repo, set up
+as AGENTS.md says, and a fresh design, not a drop-in:
+
+- One TOML file, `/etc/tempcomp-filter.toml`, typed and checked at
+  start: the sensor, the output, the slow and fast time constants and
+  the two thresholds.  A host's package ships it.  Not flags in the
+  unit, and not chrony's own `tempcomp` line read for T0 and the path,
+  which would tie it to chrony's config layout.
+- The adaptive time constant with fixed thresholds, set per host from
+  the replay: the form on trial.  Thresholds from the sensor's measured
+  noise can come later without changing the file's shape.
+- No `ALTERNATE_TAU`, and no shell-style settings files.
+- Started after the trial's verdict (status); if the trial wins, apu-0
+  keeps the shell filter until the daemon replaces it in one upgrade.
+
 A Kalman filter with this model (the crystal's temperature as the
 state, a first-order lag as its process, the sensor's jitter as the
 measurement noise) settles to a fixed gain: the same exponential
