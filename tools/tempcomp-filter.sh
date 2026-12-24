@@ -12,6 +12,8 @@
 #   tempcomp-filter off      write OFF_VALUE to OUTPUT: no compensation
 #   tempcomp-filter step F READING DT TAU
 #                            print one filter step, for the tests
+#   tempcomp-filter adapt F QUICK READING DT TAU
+#                            print one adaptive step, F and QUICK after it
 #   tempcomp-filter tau [UNIX_SECONDS]
 #                            print the time constant in force then (now)
 #
@@ -21,6 +23,13 @@
 #   SENSOR     the sensor file, e.g. /sys/class/hwmon/hwmon0/temp1_input
 #   TAU        time constant, seconds; 0 passes the reading through
 #              (default 300)
+#   FAST_TAU   if set, the time constant while the sensor moves: a second
+#              lag of FAST_TAU follows the sensor, and the filter's own time
+#              constant runs from TAU down to FAST_TAU as that lag goes
+#              from ADAPT_FROM to ADAPT_TO (the sensor's units) away from
+#              the filtered value.  Quiet while the temperature is still,
+#              quick while it moves (study/filter_gain.py --adapt-fast)
+#   ADAPT_FROM, ADAPT_TO  see FAST_TAU; both needed with it
 #   ALTERNATE_TAU  if set, the time constant on ALTERNATE_DAYS, for
 #              comparing two (docs/status.md, test 2); `off` writes OFF_VALUE
 #              those days, the filter running on at TAU
@@ -58,7 +67,9 @@ readonly PERIOD=${PERIOD:-5}
 readonly OUTPUT=${OUTPUT:-/run/chrony/tempcomp-filter}
 readonly GAP_TAUS=${GAP_TAUS:-10}
 readonly STATS_INTERVAL=${STATS_INTERVAL:-900}
-# The filter's value and the uptime it was taken at, kept across restarts.
+readonly FAST_TAU=${FAST_TAU:-0}
+# The filter's value, the uptime it was taken at and the fast lag's value,
+# kept across restarts.
 readonly STATE=${STATE:-/run/tempcomp-filter/state}
 readonly ALTERNATE_DAYS=${ALTERNATE_DAYS:-odd}
 readonly SECONDS_PER_DAY=86400
@@ -78,6 +89,32 @@ step() {
     if (tau <= 0) { printf "%.1f\n", r; exit }
     printf "%.1f\n", f + (1 - exp(-dt / tau)) * (r - f)
   }'
+}
+
+# Prints f and the fast lag, quick, each moved toward the reading by one
+# step of DT seconds: quick by FAST_TAU, f by a time constant between TAU
+# ($5) and FAST_TAU as quick is ADAPT_FROM to ADAPT_TO from it.
+adapt() {
+  local f=$1 quick=$2 reading=$3 dt=$4 tau=$5
+  awk -v f="${f}" -v q="${quick}" -v r="${reading}" -v dt="${dt}" \
+    -v tau="${tau}" -v fast="${FAST_TAU}" -v from="${ADAPT_FROM}" \
+    -v to="${ADAPT_TO}" 'BEGIN {
+    quick_gain = 1 - exp(-dt / fast)
+    q += quick_gain * (r - q)
+    apart = q - f
+    if (apart < 0) apart = -apart
+    quickness = (apart - from) / (to - from)
+    if (quickness < 0) quickness = 0
+    if (quickness > 1) quickness = 1
+    slow_gain = 1 - exp(-dt / tau)
+    f += (slow_gain + quickness * (quick_gain - slow_gain)) * (r - f)
+    printf "%.1f %.1f\n", f, q
+  }'
+}
+
+# Whether the time constant follows the sensor, at time constant $1.
+adapts() {
+  is_longer "${FAST_TAU}" 0 && is_longer "$1" "${FAST_TAU}"
 }
 
 # Writes $1 to $2 so a reader sees the old file or the new, never part.
@@ -103,6 +140,9 @@ tau_at() {
 describe() {
   if [[ "$1" == off ]]; then
     echo "off (writing ${OFF_VALUE}, filtering at tau ${TAU} s)"
+  elif adapts "$1"; then
+    echo "tau $1 s, ${FAST_TAU} s as the sensor moves" \
+      "(${ADAPT_FROM} to ${ADAPT_TO} apart)"
   else
     echo "tau $1 s"
   fi
@@ -141,17 +181,25 @@ check() {
     err "cannot read ${SENSOR}"
     return 1
   fi
+  if is_longer "${FAST_TAU}" 0; then
+    if [[ -z "${ADAPT_FROM:-}" || -z "${ADAPT_TO:-}" ]] \
+      || ! is_longer "${ADAPT_TO}" "${ADAPT_FROM}"; then
+      err "FAST_TAU wants ADAPT_FROM below ADAPT_TO, in ${DEFAULTS}"
+      return 1
+    fi
+  fi
 }
 
 run() {
   check
-  local f="" taken="" reading now gap since failing="" unwritten=""
+  local f="" taken="" quick="" reading now gap since failing="" unwritten=""
   local tau filter_tau written
   # Since the last summary: readings, failures, and the sensor's range.
   local count=0 failed=0 low="" high="" last="" summarized
   if [[ -r "${STATE}" ]]; then
-    read -r f taken < "${STATE}"
+    read -r f taken quick < "${STATE}"
   fi
+  quick=${quick:-${f}}
   tau=$(tau_at "${EPOCHSECONDS}")
   summarized=$(uptime_seconds)
   if [[ -n "${f}" ]]; then
@@ -191,13 +239,19 @@ run() {
       fi
       if [[ -z "${f}" ]]; then
         f=$(step 0 "${reading}" 0 0)
+        quick=${f}
       else
         since=$(elapsed "${taken}" "${now}")
         if is_longer "${filter_tau}" 0 && is_longer "${since}" "${gap}"; then
           log "restarting from the reading, ${reading}, after ${since} s"
           f=$(step 0 "${reading}" 0 0)
+          quick=${f}
+        elif adapts "${filter_tau}"; then
+          read -r f quick < <(adapt "${f}" "${quick}" "${reading}" "${since}" \
+            "${filter_tau}")
         else
           f=$(step "${f}" "${reading}" "${since}" "${filter_tau}")
+          quick=${f}
         fi
       fi
       taken=${now}
@@ -215,7 +269,7 @@ run() {
         err "cannot write ${OUTPUT}; retrying"
         unwritten=${now}
       fi
-      write_atomically "${f} ${taken}" "${STATE}"
+      write_atomically "${f} ${taken} ${quick}" "${STATE}"
     fi
     since=$(elapsed "${summarized}" "${now}")
     if ! is_longer "${STATS_INTERVAL}" "${since}"; then
@@ -243,9 +297,13 @@ main() {
       shift
       step "$@"
       ;;
+    adapt)
+      shift
+      adapt "$@"
+      ;;
     tau) tau_at "${2:-${EPOCHSECONDS}}" ;;
     *)
-      sed -n '9,16s/^# //p' "$0" >&2
+      sed -n '9,18s/^# //p' "$0" >&2
       exit 2
       ;;
   esac

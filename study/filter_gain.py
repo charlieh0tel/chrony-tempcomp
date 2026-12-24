@@ -5,7 +5,9 @@ recordings.
 
 Usage:
   filter_gain.py RUN.csv ... --sensor PATH --line T0 K0 K1 K2 \
-      [--taus SECONDS ...] [--exclude FROM:TO ...] [--fit]
+      [--taus SECONDS ...] [--exclude FROM:TO ...] [--fit] \
+      [--adapt-fast SECONDS ... --adapt-slow SECONDS ... \
+       --adapt-from UNITS ... --adapt-to UNITS ...] [--choose]
 
 The truth is the crystal's own frequency each minute, from PPS against
 CLOCK_MONOTONIC_RAW.  The recorder's 1 Hz sensor readings are replayed as
@@ -36,6 +38,14 @@ of the output through a second, slower lag: each combination.  With
 family's filter that did best on the other days, so a family of more
 settings gains nothing from choosing on the scored day; its holdover
 crosses midnight where the filter changes.
+
+`--adapt-fast`, `--adapt-slow`, `--adapt-from` and `--adapt-to` add lags
+whose time constant follows the sensor, as tempcomp-filter.sh's FAST_TAU
+does: `--adapt-slow` while a second lag of `--adapt-fast` stays within
+`--adapt-from` (the sensor's units) of the output, `--adapt-fast` once it
+is `--adapt-to` away, and between them in proportion.  So the output is
+quiet while the temperature is still and quick while it moves.  A family
+of their own for `--choose`.
 """
 
 from __future__ import annotations
@@ -78,11 +88,22 @@ PPB_PER_PPM = 1000
 @dataclass(frozen=True)
 class Filter:
     """A first-order lag of time constant `tau` s (0: none), or with `share`
-    of the output through a second, slower one of `slow` s."""
+    of the output through a second, slower one of `slow` s; or, with `fast`,
+    a lag whose time constant runs from `tau` down to `fast` s as a lag of
+    `fast` s goes from `start` to `full` (the sensor's units) away from
+    the output."""
 
     tau: float
     slow: float = 0.0
     share: float = 0.0
+    fast: float = 0.0
+    start: float = 0.0
+    full: float = 0.0
+
+    @property
+    def adapts(self) -> bool:
+        """Whether the time constant follows the sensor."""
+        return self.fast > 0
 
     @property
     def passes(self) -> bool:
@@ -91,6 +112,8 @@ class Filter:
 
     @property
     def label(self) -> str:
+        if self.adapts:
+            return f"{self.fast:.0f}~{self.tau:.0f}@{self.start:.0f}-{self.full:.0f}"
         if self.share == 0:
             return f"{self.tau:.0f}"
         return f"{1 - self.share:.1f}x{self.tau:.0f}+{self.share:.1f}x{self.slow:.0f}"
@@ -114,6 +137,20 @@ def ticks_over(times: np.ndarray, every: float) -> np.ndarray:
     return np.arange(times[0], times[-1], every)
 
 
+def gain(elapsed: float, tau: float) -> float:
+    """The share of the way to a reading a lag of `tau` s goes in `elapsed`
+    s."""
+    return float(1 - np.exp(-elapsed / tau)) if tau > 0 else 1.0
+
+
+def adapted_gain(elapsed: float, shape: Filter, apart: float) -> float:
+    """`gain` for the output of an adaptive `shape` whose fast lag is
+    `apart` from it."""
+    quickness = min(1.0, max(0.0, (apart - shape.start) / (shape.full - shape.start)))
+    slow, fast = gain(elapsed, shape.tau), gain(elapsed, shape.fast)
+    return slow + quickness * (fast - slow)
+
+
 def filtered(
     times: np.ndarray, readings: np.ndarray, shape: Filter, period: float = PERIOD
 ) -> tuple[np.ndarray, np.ndarray]:
@@ -126,19 +163,27 @@ def filtered(
     taus = (shape.tau, shape.slow)
     weights = (1 - shape.share, shape.share)
     gap = GAP_TAUS * max(taus)
-    # Each lag's state.
+    # Each lag's state, and an adaptive filter's fast lag.
     states = [np.nan, np.nan]
+    quick = np.nan
     output_now, then = np.nan, -np.inf
     for i, (tick, reading) in enumerate(zip(ticks, taken, strict=True)):
         if np.isnan(reading):
             output[i] = output_now
             continue
         restart = np.isnan(states[0]) or tick - then > gap
-        for j, tau in enumerate(taus):
-            if restart or tau <= 0:
-                states[j] = reading
-            else:
-                states[j] += (1 - np.exp(-(tick - then) / tau)) * (reading - states[j])
+        if shape.adapts and not restart:
+            quick += gain(tick - then, shape.fast) * (reading - quick)
+            states[0] += adapted_gain(tick - then, shape, abs(quick - states[0])) * (
+                reading - states[0]
+            )
+        else:
+            quick = reading
+            for j, tau in enumerate(taus):
+                if restart or tau <= 0:
+                    states[j] = reading
+                else:
+                    states[j] += gain(tick - then, tau) * (reading - states[j])
         output_now = weights[0] * states[0] + weights[1] * states[1]
         then = tick
         output[i] = output_now
@@ -313,6 +358,21 @@ def blends(
     ]
 
 
+def adaptives(
+    fast: Sequence[float],
+    slow: Sequence[float],
+    start: Sequence[float],
+    full: Sequence[float],
+) -> list[Filter]:
+    """An adaptive lag for each combination, the slow lag longer than the
+    fast and `full` beyond `start`."""
+    return [
+        Filter(s, fast=f, start=a, full=b)
+        for f, s, a, b in itertools.product(fast, slow, start, full)
+        if s > f and b > a
+    ]
+
+
 def choose(
     frequency: np.ndarray,
     comps: dict[Filter, np.ndarray],
@@ -407,6 +467,10 @@ def main() -> None:
     parser.add_argument("--blend-fast", nargs="*", type=float, default=[])
     parser.add_argument("--blend-slow", nargs="*", type=float, default=[])
     parser.add_argument("--blend-shares", nargs="*", type=float, default=[])
+    parser.add_argument("--adapt-fast", nargs="*", type=float, default=[])
+    parser.add_argument("--adapt-slow", nargs="*", type=float, default=[])
+    parser.add_argument("--adapt-from", nargs="*", type=float, default=[])
+    parser.add_argument("--adapt-to", nargs="*", type=float, default=[])
     parser.add_argument(
         "--choose",
         action="store_true",
@@ -426,12 +490,17 @@ def main() -> None:
     grid = arrays["at"]
     lags = [Filter(tau) for tau in args.taus]
     blended = blends(args.blend_fast, args.blend_slow, args.blend_shares)
-    shapes = lags + blended
+    adaptive = adaptives(
+        args.adapt_fast, args.adapt_slow, args.adapt_from, args.adapt_to
+    )
+    shapes = lags + blended + adaptive
     families: dict[str, Sequence[Filter]] | None = None
     if args.choose:
         families = {"lag*": lags}
         if blended:
             families["blend*"] = blended
+        if adaptive:
+            families["adapt*"] = adaptive
     if args.fit:
         comps, lines = fitted(grid, arrays["frequency"], pieces, args.line[0], shapes)
     else:

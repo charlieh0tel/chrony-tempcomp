@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 from filter_gain import (
     Filter,
+    adaptives,
     blends,
     choose,
     compensation,
@@ -194,3 +195,36 @@ def test_choose_takes_each_days_filter_from_the_other_days() -> None:
     comp, chosen = choose(frequency, comps, [a, b], good, day, [0, 1, 2])
     assert chosen == [a, a, a]
     assert comp == pytest.approx(comps[a])
+
+
+ADAPTIVE = Filter(300.0, fast=30.0, start=100.0, full=200.0)
+
+
+def test_an_adaptive_lag_is_its_slow_lag_while_the_sensor_is_still() -> None:
+    rng = np.random.default_rng(1)
+    times = np.arange(0.0, 3000.0)
+    readings = 50000.0 + 20 * rng.standard_normal(len(times))
+    _, slow = filtered(times, readings, Filter(300.0))
+    _, adaptive = filtered(times, readings, ADAPTIVE)
+    assert adaptive == pytest.approx(slow)
+
+
+def test_an_adaptive_lag_follows_a_step_nearly_as_its_fast_lag() -> None:
+    times = np.arange(0.0, 2000.0)
+    readings = np.where(times < 100, 50000.0, 51000.0)
+    ticks, slow = filtered(times, readings, Filter(300.0))
+    _, fast = filtered(times, readings, Filter(30.0))
+    _, adaptive = filtered(times, readings, ADAPTIVE)
+    soon = np.flatnonzero(ticks >= 250)[0]
+    assert slow[soon] < 50500 < adaptive[soon] <= fast[soon]
+    assert adaptive[-1] == pytest.approx(51000, abs=1)
+    assert (np.diff(adaptive) >= 0).all()
+
+
+def test_adaptives_combine_each_setting_that_makes_sense() -> None:
+    made = adaptives([30, 300], [180, 300], [50], [50, 100])
+    assert made == [
+        Filter(180.0, fast=30.0, start=50.0, full=100.0),
+        Filter(300.0, fast=30.0, start=50.0, full=100.0),
+    ]
+    assert made[0].label == "30~180@50-100"

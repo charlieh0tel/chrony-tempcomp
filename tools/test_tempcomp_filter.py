@@ -326,3 +326,65 @@ def test_a_failure_is_logged_once_and_its_recovery_with_its_length(
     stop(process)
     assert read(process.stderr).count("cannot read") == 1
     assert f"{sensor} read again after " in read(process.stdout)
+
+
+ADAPTIVE = {"FAST_TAU": "30", "ADAPT_FROM": "100", "ADAPT_TO": "200"}
+
+
+def adapt(
+    tmp_path: Path, f: float, quick: float, reading: float, dt: float, tau: float
+) -> tuple[float, float]:
+    result = subprocess.run(
+        [SCRIPT, "adapt", str(f), str(quick), str(reading), str(dt), str(tau)],
+        env=settings(tmp_path, tmp_path / "sensor", **ADAPTIVE),
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    after, quick_after = result.stdout.split()
+    return float(after), float(quick_after)
+
+
+def test_an_adaptive_step_is_the_slow_lags_while_the_fast_lag_is_near(
+    tmp_path: Path,
+) -> None:
+    after, quick = adapt(tmp_path, 50000, 50000, 50300, 5, 300)
+    assert quick == pytest.approx(50000 + (1 - math.exp(-5 / 30)) * 300, abs=0.05)
+    assert after == pytest.approx(step(50000, 50300, 5, 300), abs=0.05)
+
+
+def test_an_adaptive_step_is_the_fast_lags_once_it_is_far(tmp_path: Path) -> None:
+    after, _ = adapt(tmp_path, 50000, 50500, 51000, 5, 300)
+    assert after == pytest.approx(step(50000, 51000, 5, 30), abs=0.05)
+
+
+def test_an_adaptive_step_is_between_the_two_in_proportion(tmp_path: Path) -> None:
+    # The fast lag ends 150 from the output: half way from 100 to 200.
+    quick_gain = 1 - math.exp(-5 / 30)
+    reading = 50000 + 150 / quick_gain
+    after, quick = adapt(tmp_path, 50000, 50000, reading, 5, 300)
+    assert quick == pytest.approx(50150, abs=0.1)
+    slow, fast = step(50000, reading, 5, 300), step(50000, reading, 5, 30)
+    assert after == pytest.approx((slow + fast) / 2, abs=0.1)
+
+
+def test_the_adaptive_loop_follows_a_jump_and_keeps_its_fast_lag(
+    tmp_path: Path,
+) -> None:
+    sensor = tmp_path / "sensor"
+    sensor.write_text("50000\n")
+    process = start(tmp_path, sensor, TAU="20", **(ADAPTIVE | {"FAST_TAU": "0.2"}))
+    wait_for(tmp_path / "temp")
+    sensor.write_text("52000\n")
+    wait_for(tmp_path / "temp", lambda text: float(text) > 51900)
+    stop(process)
+    assert "0.2 s as the sensor moves" in read(process.stdout)
+    assert len((tmp_path / "temp.state").read_text().split()) == 3
+
+
+def test_check_wants_the_adaptive_thresholds_in_order(tmp_path: Path) -> None:
+    sensor = tmp_path / "sensor"
+    sensor.write_text("50000\n")
+    bad = command(tmp_path, sensor, "check", FAST_TAU="30", ADAPT_FROM="200")
+    assert bad.returncode == 1 and "ADAPT_FROM below ADAPT_TO" in bad.stderr
+    assert command(tmp_path, sensor, "check", **ADAPTIVE).returncode == 0
