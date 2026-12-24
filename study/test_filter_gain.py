@@ -17,6 +17,7 @@ from filter_gain import (
     steps,
 )
 from room_days import STEP
+from tempcomp_filter import adapt
 
 LINE = (50000.0, 0.0, 1e-4, 0.0)
 
@@ -228,3 +229,25 @@ def test_adaptives_combine_each_setting_that_makes_sense() -> None:
         Filter(300.0, fast=30.0, start=50.0, full=100.0),
     ]
     assert made[0].label == "30~180@50-100"
+
+
+def test_the_replay_is_the_hosts_filter_reading_for_reading() -> None:
+    rng = np.random.default_rng(2)
+    times = np.arange(0.0, 4000.0)
+    readings = np.where(times < 1500, 50000.0, 50900.0) + 30 * rng.standard_normal(
+        len(times)
+    )
+    ticks, replayed = filtered(times, readings, ADAPTIVE)
+    value = quick = sample(times, readings, ticks[:1])[0]
+    for i in range(1, len(ticks)):
+        value, quick = adapt(
+            value,
+            quick,
+            sample(times, readings, ticks[i : i + 1])[0],
+            ticks[i] - ticks[i - 1],
+            ADAPTIVE.tau,
+            ADAPTIVE.fast,
+            ADAPTIVE.start,
+            ADAPTIVE.full,
+        )
+        assert replayed[i] == pytest.approx(value)

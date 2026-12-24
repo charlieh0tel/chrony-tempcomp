@@ -8,11 +8,9 @@ After=chrony.service
 PartOf=chrony.service
 
 [Service]
-# Simple, not notify: systemd may lose a short-lived systemd-notify's
-# message, which would fail the start.  A watchdog ping every PERIOD
-# survives a lost one.
+# The filter pings the watchdog every PERIOD and sends no READY.
 Type=simple
-NotifyAccess=all
+NotifyAccess=main
 # Not configured yet: skipped, not failed.
 ExecCondition=/usr/sbin/tempcomp-filter check
 ExecStart=/usr/sbin/tempcomp-filter run

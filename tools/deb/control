@@ -2,7 +2,7 @@ Package: tempcomp-filter
 Version: @VERSION@
 Architecture: all
 Maintainer: Christopher Hoover <ch@murgatroid.com>
-Depends: bash (>= 5.0), chrony, systemd, mawk | gawk
+Depends: python3 (>= 3.11), chrony, systemd
 Section: admin
 Priority: optional
 Homepage: https://github.com/charlieh0tel/chrony-tempcomp

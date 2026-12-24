@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""tempcomp-filter.sh: its step, and its loop on a fake sensor."""
+"""tempcomp_filter.py: its step, and its loop on a fake sensor."""
 
 import math
 import os
 import signal
+import socket
 import subprocess
 import time
 from collections.abc import Callable
@@ -12,7 +13,7 @@ from typing import IO
 
 import pytest
 
-SCRIPT = Path(__file__).with_name("tempcomp-filter.sh")
+SCRIPT = Path(__file__).with_name("tempcomp_filter.py")
 # Seconds to wait for the loop to write.
 WAIT = 10.0
 
@@ -388,3 +389,64 @@ def test_check_wants_the_adaptive_thresholds_in_order(tmp_path: Path) -> None:
     bad = command(tmp_path, sensor, "check", FAST_TAU="30", ADAPT_FROM="200")
     assert bad.returncode == 1 and "ADAPT_FROM below ADAPT_TO" in bad.stderr
     assert command(tmp_path, sensor, "check", **ADAPTIVE).returncode == 0
+
+
+def test_check_wants_an_alternate_time_constant_it_can_use(tmp_path: Path) -> None:
+    sensor = tmp_path / "sensor"
+    sensor.write_text("50000\n")
+    bad = command(tmp_path, sensor, "check", ALTERNATE_TAU="fast")
+    assert bad.returncode == 1 and "ALTERNATE_TAU" in bad.stderr
+    assert command(tmp_path, sensor, "check", ALTERNATE_TAU="off").returncode == 0
+
+
+def test_settings_files_are_read_as_a_shell_would(tmp_path: Path) -> None:
+    sensor = tmp_path / "sensor"
+    defaults = tmp_path / "defaults"
+    defaults.write_text('# a comment\n\nOFF_VALUE="12345"  # the line\'s T0\n#TAU=1\n')
+    result = command(tmp_path, sensor, "off", DEFAULTS=str(defaults), OFF_VALUE="")
+    assert result.returncode == 0
+    assert (tmp_path / "temp").read_text() == "12345\n"
+    assert tau_at(tmp_path, 0, DEFAULTS=str(defaults)) == "300"
+
+
+def test_a_state_that_cannot_be_read_starts_from_the_reading(tmp_path: Path) -> None:
+    sensor = tmp_path / "sensor"
+    sensor.write_text("60000\n")
+    (tmp_path / "temp.state").write_text("garbage\n")
+    process = start(tmp_path, sensor)
+    assert float(wait_for(tmp_path / "temp")) == 60000
+    stop(process)
+    assert "from the first reading" in read(process.stdout)
+
+
+def test_a_reading_that_is_no_number_counts_as_failed(tmp_path: Path) -> None:
+    sensor = tmp_path / "sensor"
+    sensor.write_text("50000\n")
+    process = start(tmp_path, sensor)
+    wait_for(tmp_path / "temp")
+    sensor.write_text("unknown\n")
+    time.sleep(0.5)
+    stop(process)
+    assert "cannot read" in read(process.stderr)
+    assert float((tmp_path / "temp").read_text()) == 50000
+
+
+def test_the_watchdog_is_pinged_each_reading(tmp_path: Path) -> None:
+    sensor = tmp_path / "sensor"
+    sensor.write_text("50000\n")
+    address = str(tmp_path / "notify")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as notify:
+        notify.bind(address)
+        notify.settimeout(WAIT)
+        process = start(tmp_path, sensor, NOTIFY_SOCKET=address)
+        try:
+            assert notify.recv(64) == b"WATCHDOG=1"
+        finally:
+            stop(process)
+
+
+def test_no_command_prints_the_usage(tmp_path: Path) -> None:
+    result = command(tmp_path, tmp_path / "sensor", "nonsense")
+    assert result.returncode == 2
+    assert "tempcomp-filter run" in result.stderr
+    assert "Settings" not in result.stderr

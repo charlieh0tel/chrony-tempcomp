@@ -7,7 +7,7 @@ temperature.
 - [`tools/chrony_tempcomp.py`](tools/chrony_tempcomp.py) fits a
   `tempcomp` point table and `tools/install_points.sh` installs it
   (below).
-- [`tools/tempcomp-filter.sh`](tools/tempcomp-filter.sh), with its
+- [`tools/tempcomp_filter.py`](tools/tempcomp_filter.py), with its
   systemd unit, filters the sensor for `tempcomp` (the design's phase 1);
   `tools/build_deb.sh` packages it as `dist/tempcomp-filter_*_all.deb`,
   and with `--host HOST` a host's settings and `tempcomp` line from

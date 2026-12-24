@@ -14,12 +14,13 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["study", "tools"]
+pythonpath = ["tools"]
 
 [tool.mypy]
 files = ["study", "tools"]
 strict = true
 ignore_missing_imports = true
-mypy_path = "study"
+mypy_path = "study:tools"
 
 [dependency-groups]
 dev = [

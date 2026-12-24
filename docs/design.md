@@ -450,8 +450,8 @@ compensation, is to confirm it.
 - systemd unit: `Restart=always`, ordered after `chrony.service` and
   part of it, `WatchdogSec` with `sd_notify` pings.
 
-[`tools/tempcomp-filter.sh`](../tools/tempcomp-filter.sh) is this as a
-shell script, with [its unit](../tools/tempcomp-filter.service), packaged
+[`tools/tempcomp_filter.py`](../tools/tempcomp_filter.py) is this, in
+Python on the standard library alone (a shell script up to 0.2.6), with [its unit](../tools/tempcomp-filter.service), packaged
 by [`tools/build_deb.sh`](../tools/build_deb.sh) as `tempcomp-filter`.
 It writes `/run/chrony/tempcomp-filter`: Debian's AppArmor profile for
 chronyd reads only sysfs sensors and chrony's own runtime directory, and
@@ -468,9 +468,8 @@ line are a package of their own, `tempcomp-filter-HOST`, from
 [`tools/hosts`](../tools/hosts): the line in its own conf.d file,
 `tempcomp-filter.conf`, in place of `tempcomp.conf`.  Every change to a
 host comes in a package; config files are replaced, never edited.  The
-unit is `Type=simple`: systemd 252 can lose a short-lived
-`systemd-notify`'s `READY=1`, failing the start, where a lost watchdog
-ping is covered by the next.  `ALTERNATE_TAU` sets another time constant
+unit is `Type=simple`, the filter pinging the watchdog itself each
+reading.  `ALTERNATE_TAU` sets another time constant
 for odd (or, with `ALTERNATE_DAYS`, even) UTC days, to compare two on a
 host, or `off`: `OFF_VALUE` written those days, no compensation, the
 filter running on at `TAU` so the next day starts settled (status, test

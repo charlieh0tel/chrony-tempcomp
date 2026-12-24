@@ -469,9 +469,11 @@ next.
    commented out; `ALTERNATE_TAU`; `TAU` 0 no longer logs a gap restart
    each reading.  0.1.5 (on draws from 21:22 UTC on 2026-11-09, apu-0 from 21:23) adds `ALTERNATE_TAU=off`
    and `ALTERNATE_DAYS`, and fixes a host package's first install (0.1.4,
-   never installed): it left the filter stopped until chrony restarted.  The script is past the limit of shell (floats and stats
-   through `awk`, several processes a reading): its next change moves it
-   to Python, or to Rust with phase 2.
+   never installed): it left the filter stopped until chrony restarted.  The script was past the limit of shell (floats and stats
+   through `awk`, several processes a reading): 0.3.0 is it in Python
+   (`tools/tempcomp_filter.py`), the same commands, settings, log and
+   state, one process, and the replay's adaptive lag checked against it
+   reading for reading.
 4. Integrate with chronymon.  chronymond reads the `tempcomp` line's
    sensor (`crates/chronymond/src/config.rs`, comments skipped), so with
    the filter it sees `/run/chrony/tempcomp-filter` and no more: not that

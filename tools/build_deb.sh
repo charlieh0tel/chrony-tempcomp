@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-readonly VERSION=0.2.6
+readonly VERSION=0.3.0
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 readonly TOOLS
 readonly HOST_SETTINGS=/etc/tempcomp-filter.d/host.conf
@@ -32,7 +32,8 @@ control() {
 }
 
 filter() {
-  install -D -m 755 "${TOOLS}/tempcomp-filter.sh" "${root}/usr/sbin/tempcomp-filter"
+  install -D -m 755 "${TOOLS}/tempcomp_filter.py" \
+    "${root}/usr/sbin/tempcomp-filter"
   install -D -m 644 "${TOOLS}/tempcomp-filter.service" \
     "${root}/lib/systemd/system/tempcomp-filter.service"
   install -D -m 644 "${TOOLS}/tempcomp-filter.default" \
