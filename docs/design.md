@@ -474,7 +474,13 @@ ping is covered by the next.  `ALTERNATE_TAU` sets another time constant
 for odd (or, with `ALTERNATE_DAYS`, even) UTC days, to compare two on a
 host, or `off`: `OFF_VALUE` written those days, no compensation, the
 filter running on at `TAU` so the next day starts settled (status, test
-2).
+2).  `FAST_TAU` makes the time constant follow the sensor: a second lag
+of `FAST_TAU` runs beside the filter, and the filter's own time constant
+goes from `TAU` down to `FAST_TAU` as that lag moves from `ADAPT_FROM`
+to `ADAPT_TO` (the sensor's units) away from the filtered value.  So it
+is the slow lag while the temperature is still and the fast one while
+it moves, which no single `tau` in chronyd can be;
+`filter_gain.py --adapt-fast` replays it.
 
 A Kalman filter with this model (the crystal's temperature as the
 state, a first-order lag as its process, the sensor's jitter as the

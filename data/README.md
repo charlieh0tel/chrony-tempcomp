@@ -354,3 +354,29 @@ So the compensation follows the crystal better through a short lag
 while the room moves, where chronyd's loop did no better for it
 (`estimate-error-*-1223*.txt`): the short lag's noise costs the loop
 what the fit gains.
+
+`filter-gain-apu-0-adapt-1223.txt` and `filter-gain-draws-adapt-1223.txt`
+are `study/filter_gain.py` on the same recordings from 12-03 05:44 UTC
+(apu-0's without its PPS's two losses), each host's installed line,
+with lags whose time constant follows the sensor, chosen by held-out
+day:
+
+    filter_gain.py pps-*.csv --sensor /sys/class/hwmon/hwmon0/temp1_input \
+        --line T0 K0 K1 K2 --taus 0 30 60 120 180 300 \
+        --adapt-fast 30 60 --adapt-slow 180 300 \
+        --adapt-from 60 110 170 --adapt-to 220 330 --choose \
+        --exclude 0:1796276640 1797958800:1797964200 1798011600:1798018200
+
+(draws: `--adapt-from 100 200 300 --adapt-to 400 600`, its sensor's
+step being 538 millidegrees, and only the first `--exclude`.)
+
+- apu-0: every day's choice is 300 s going to 30 s as the fast lag
+  stands 110 to 220 millidegrees off: 26.1 ppb RMS against 26.9 for
+  the best single lag (60 s) and 27.8 for 180 s, in steps of 2.3 ppb
+  against 4.4 and 2.0.  300 going to 60 s over 60 to 220 beats 180 s
+  in every column: 26.5 ppb, 57 us after 1 h against 66, 329 after 4 h
+  against 353, steps of 1.83 ppb against 1.96.  That one is
+  `tempcomp-filter-apu-0` 0.2.6.
+- draws: 300 s going to 30 s over 200 to 400: 37.9 ppb against 39.0
+  (60 s) and 41.5 (180 s), in steps of 7.9 ppb against 10.6 and 4.5.
+  None of the adaptive lags has steps as small as 180 s's.

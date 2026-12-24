@@ -418,6 +418,20 @@ next.
       UTC), chronyd on 10.0.0.239 meanwhile and 13 to 16 us off; not
       looked into.  apu-0's chronyd logs of 12-07 to 12-18 rotated
       away unarchived, so its 60 s has no score against the recorder.
+      A time constant that follows the sensor, long while it is still
+      and short while it moves, is not chronyd's `tau` but the
+      userspace filter's `FAST_TAU` (0.2.6; design, phase 1).  Replayed
+      on 12-03 to 12-23 (`filter_gain.py --adapt-fast`,
+      `data/filter-gain-*-adapt-1223.txt`), apu-0's 300 s going to 60
+      as a 60 s lag stands 60 to 220 millidegrees off leaves 26.5 ppb
+      RMS against 180 s's 27.8, 329 us after 4 h against 353, in steps
+      of 1.83 ppb against 1.96; draws's best by held-out days (300 to
+      30 s, 200 to 400 off) leaves 37.9 against 41.5 but in steps of
+      7.9 ppb against 4.5.  The replay promised as much of 60 s, so it
+      is tried live on apu-0 alone, draws staying at `tau` 180 beside
+      it: `tempcomp-filter-apu-0` 0.2.6 in place of
+      `tempcomp-tau-apu-0`, chronyd reading the filter's file every 5
+      s as it read the sensor, so only the filter differs.
       draws's crystal answers a burst of
       load in tens of seconds too: twice on 12-10 (10:59 and 14:05
       UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a

@@ -12,6 +12,13 @@
 # Time constant, seconds; 0 passes the reading through unfiltered.
 #TAU=300
 
+# If set, the time constant while the sensor moves: the filter's runs from
+# TAU down to it as a lag of FAST_TAU goes from ADAPT_FROM to ADAPT_TO (the
+# sensor's units) away from the filtered value.
+#FAST_TAU=30
+#ADAPT_FROM=
+#ADAPT_TO=
+
 # If set, the time constant on ALTERNATE_DAYS, to compare two; `off` writes
 # OFF_VALUE those days, filtering on at TAU.
 #ALTERNATE_TAU=off

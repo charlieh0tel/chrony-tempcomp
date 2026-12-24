@@ -7,9 +7,16 @@ SENSOR=/sys/devices/virtual/thermal/thermal_zone0/hwmon0/temp1_input
 # `tempcomp-filter off`, which removing the package runs.
 OFF_VALUE=63223
 
-# Time constant, seconds; 0 passes the reading through unfiltered.  3 min
-# from apu-0's raw frequency of 2026-11-06 to 08 (data/filter-gain-apu-0.txt).
-TAU=180
+# Time constant, seconds, while the sensor is still, and FAST_TAU while it
+# moves: the filter's runs from TAU down to FAST_TAU as a lag of FAST_TAU
+# goes from ADAPT_FROM to ADAPT_TO millidegrees away from the filtered
+# value.  On apu-0's recording of 2026-12-03 to 12-23 it is closer to the
+# crystal than TAU 180 alone, in steps no larger
+# (data/filter-gain-apu-0-adapt-1223.txt).
+TAU=300
+FAST_TAU=60
+ADAPT_FROM=60
+ADAPT_TO=220
 
 # Seconds between readings.
 PERIOD=5
