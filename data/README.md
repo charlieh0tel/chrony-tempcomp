@@ -311,3 +311,22 @@ draws on chrony 4.9 with `tau 300` from 12-03 05:44 UTC; `-quiet` and
   9.9, the userspace filter's (8.0 on 11-29, 6.2 on 12-01).  In them
   20.5 to 31.1 on the four days with enough: no better than the raw
   sensor's 20.1 and 25.4.
+
+`2026-12-23/` holds both hosts' chronyd logs, recordings and
+`sourcestats.log` as copied at about 22:10 UTC on 2026-12-23: apu-0's
+logs from 12-19 only (those of 12-07 to 12-18 rotated away), its
+recording of 11-28 in two parts (`cat pps-20261128T020945.csv.xz.0? |
+xz -d`); draws's logs from 12-06 and its recording of 12-05.
+`ambient-apu-0.npz` is the same sensor from 12-11 00:00, and
+`furnace.spans` the furnace's hours from 12-03 to then, taken as
+before.  `estimate-error-apu-0-1223*.txt` and
+`estimate-error-draws-1223*.txt` are `study/estimate_error.py` on them
+as before, apu-0 with `tau 120` from 12-12 18:49 UTC and draws with
+`tau 180` from 12-11 17:16:
+
+- apu-0, 12-19 to 12-23: spread 6.8 to 8.9 ppb; 4.9 to 8.0 without the
+  furnace's hours, 7.1 to 12.2 in them.  At 180 s: 3.6 to 5.2 and 7.7
+  to 14.6.
+- draws, 12-11 to 12-23: 9.1 to 23.9; 8.4 to 13.1 without, 14.3 to
+  39.9 in them on the six days with enough.  At 300 s: 7.7 to 9.9 and
+  20.5 to 31.1.
