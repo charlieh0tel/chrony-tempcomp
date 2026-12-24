@@ -166,14 +166,8 @@ check alike.
   the trivial or obvious.
 - Don't abbreviate by dropping letters from the middle of a word.
   Truncation (cutting from the end) is OK: `register` can shorten to
-  `reg` but not to `rgstr`.  Domain acronyms are fine (`odb`, `lcsc`,
-  `bom`, `cpl`).
-- The Python API follows the Rust API's naming: each class, method,
-  property, argument, enum and exception takes the name and vocabulary
-  of the Rust item it wraps (snake_case methods, CamelCase classes,
-  UPPER_CASE enum members, as Python requires).  A Rust rename renames
-  the Python name in the same commit; a deliberate difference is
-  documented in `docs/python.md`.
+  `reg` but not to `rgstr`.  Domain acronyms are fine (`ntp`, `pps`,
+  `ppm`, `ppb`, `rms`, `tempcomp`, `refclock`).
 - Use typing and mypy (strict).
 
 
@@ -189,7 +183,7 @@ check alike.
 - Link an HTML file in the repo from Markdown through
   `https://htmlpreview.github.io/?` followed by its GitHub URL, so it
   renders:
-  `https://htmlpreview.github.io/?https://github.com/charlieh0tel/chronymon/blob/main/docs/<page>.html`.
+  `https://htmlpreview.github.io/?https://github.com/charlieh0tel/chrony-tempcomp/blob/main/docs/<page>.html`.
 
 
 ## Working style
