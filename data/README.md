@@ -246,6 +246,20 @@ draws its GPS outage:
   per degree C.  With apu-0's room instead, 19 days: no gain (23.6 to
   23.9, -4 ppb per degree C).
 
+`wander-draws-1223.txt` and `wander-draws-1223-600.txt` are the same on
+draws's recordings to 12-23 (`2026-12-23/`), through its installed 180 s
+and the 600 s above, with apu-0's room (`2026-12-23/ambient-apu-0.npz`)
+unlagged:
+
+    wander.py pps-*.csv --sensor /sys/class/hwmon/hwmon0/temp1_input --tau 180 \
+        --room 2026-12-23/ambient-apu-0.npz --room-tau 0
+
+- 26 days, about 600 h: the hourly medians change 16.6 ppb in 1 h and
+  24.5 in 4 h through 180 s (20.1 and 26.9 through 600 s), as the 5
+  days' 15.6 and 26.5.  apu-0's room still does nothing for draws
+  (24.5 to 23.8, -7 ppb per degree C).  Shack's sensor, which took a
+  sixth of it, is not in this run.
+
 `2026-12-05/` holds each host's recording of 11-28 as copied at 03:08
 UTC on 2026-12-05 (draws's ends at 00:46: it lost power, and its next
 recording starts at 03:06), and `ambient-apu-0.npz`: the TEMPer stick by
