@@ -394,3 +394,9 @@ step being 538 millidegrees, and only the first `--exclude`.)
 - draws: 300 s going to 30 s over 200 to 400: 37.9 ppb against 39.0
   (60 s) and 41.5 (180 s), in steps of 7.9 ppb against 10.6 and 4.5.
   None of the adaptive lags has steps as small as 180 s's.
+
+`2026-12-26/` holds apu-0's chronyd logs (tracking, tempcomp,
+statistics and measurements only) as copied at 17:47 UTC on 2026-12-26:
+12-22 08:51 UTC on, the filter's trial from 12-24 06:30:16.  No
+recording was copied, so the trial has no score against the recorder
+yet.
