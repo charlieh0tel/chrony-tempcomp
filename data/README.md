@@ -398,5 +398,23 @@ step being 538 millidegrees, and only the first `--exclude`.)
 `2026-12-26/` holds apu-0's chronyd logs (tracking, tempcomp,
 statistics and measurements only) as copied at 17:47 UTC on 2026-12-26:
 12-22 08:51 UTC on, the filter's trial from 12-24 06:30:16.  No
-recording was copied, so the trial has no score against the recorder
-yet.
+recording was copied with them.
+
+`2026-12-29/` holds apu-0's logs as copied at 17:47 UTC on 2026-12-29,
+from 12-25 08:36 on, `sourcestats.log`, and its recording of 11-28 from
+where `2026-12-23/`'s copy ends (12-23 22:04 UTC), with the header:
+`pps-20261128T020945-from-1223.csv.xz`, a second file to name beside the
+first.  `ambient-apu-0.npz` is the same sensor from 12-02 00:00, and
+`furnace.spans` the furnace's hours from 12-03 05:44, taken as before.
+`estimate-error-apu-0-1229*.txt` are `study/estimate_error.py` on the
+adaptive filter's trial, from 2 h after its install, on the logs of
+`2026-12-26/` and `2026-12-29/` together:
+
+    estimate_error.py chrony pps-20261128T020945*.csv \
+        --sensor /sys/class/hwmon/hwmon0/temp1_input --source PPS \
+        --exclude 0:1798101016 [$(cat 2026-12-29/furnace.spans)]
+
+- Without the furnace's hours 2.4 to 4.7 ppb, but 21.9 on 12-25, when
+  the sensor reached 78 C; in them 5.3, 9.6, 14.6 and 8.3.  The feed it
+  calls `off` is the filter's: the feed is told by the size of the
+  compensation's steps, and the filter's were under its limit.

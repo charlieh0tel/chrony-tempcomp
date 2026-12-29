@@ -435,20 +435,26 @@ next.
       2026-12-24 at 06:30:16 UTC.  It runs three days, to the logs
       archived on 12-26, and wins if the furnace's hours are better
       than `tau` 180's and the others no worse; draws stays at `tau`
-      180 whatever it finds.  To 12-26 (`data/2026-12-26/`;
-      chronymon's minutes, 30 h without the furnace's hours and 27 h
-      in them) the offset's RMS was 3.3 and 3.4 ns against 180's 3.5
-      and 4.8, the skew 1.2 and 1.3 ppb against 1.8 and 1.9, but the
-      days are not alike: the sensor stood at 70.5 C (median) against
-      60.9, 45 C over the room and not 39 from about 00:00 UTC on
-      12-24, before the install (no load or journal entry to account
-      for it), and 60 % of the trial was past 69.4 C, where the
-      line's quadratic turns over and which the fit never saw.  The
-      compensation hardly moved there, chronyd's frequency going
-      from -32.78 to -33.96 ppm for it and its cycle in the furnace's
-      hours 23.5 ppb against 18.4.  No verdict; the trial runs on to
-      the archive of 12-29.  The filter's next form is a Rust daemon
-      (design, phase 1), started after the verdict.
+      180 whatever it finds.  Scored to 12-29
+      (`data/2026-12-29/`, 90 h without the furnace's hours and 39 h
+      in them): the offset's RMS was 2.5 and 3.8 ns against 180's 3.5
+      and 4.8, the skew 1.1 and 1.3 ppb against 1.8 and 1.9.  Against
+      the recorder (`data/estimate-error-apu-0-1229*.txt`) the quiet
+      hours were 2.4 to 4.7 ppb against 3.6 to 5.2, but 21.9 on
+      12-25, and the furnace's 5.3 to 14.6 against 6.5 to 14.6: no
+      better, so it does not win, nor is the trial a fair one.  The
+      sensor stood at 68.7 C (median) against 60.9, 46 C over the
+      room and not 39 from about 00:00 UTC on 12-24, before the
+      install; no load or journal entry accounts for it, and the
+      crystal moved with it, so the heat is real.  43 % of the trial
+      was past 69.4 C, where the line's quadratic turns over and the
+      crystal does not: replayed on the trial the line leaves 0.228
+      ppm RMS, no compensation 0.203.  So apu-0's line is refitted
+      and the trial run again on it, by the same rule.  draws, the
+      control, lost power twice from 00:24 UTC on 12-29 and was not
+      steady until 02:32; its recording has a gap from 00:25 to
+      19:22.  The filter's next form is a Rust daemon
+      (design, phase 1), started after that verdict.
       draws's crystal answers a burst of
       load in tens of seconds too: twice on 12-10 (10:59 and 14:05
       UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a
