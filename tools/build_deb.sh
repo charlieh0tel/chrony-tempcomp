@@ -12,11 +12,13 @@
 
 set -euo pipefail
 
-readonly VERSION=0.2.6
+readonly VERSION=0.2.7
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 readonly TOOLS
 readonly HOST_SETTINGS=/etc/tempcomp-filter.d/host.conf
 readonly CHRONY_CONF=/etc/chrony/conf.d/tempcomp-filter.conf
+# Holds the tempcomp line's points, for a host whose line names it.
+readonly CHRONY_POINTS=/etc/chrony/tempcomp-filter.points
 readonly HOLDOVER_SETTINGS=/etc/tempcomp-holdover.conf
 readonly TAU_CONF=/etc/chrony/conf.d/tempcomp-tau.conf
 # The chrony with the tau option that --tau requires: CHRONY_SOURCE and
@@ -49,6 +51,10 @@ host() {
   install -D -m 644 "${source}/tempcomp-filter.conf" "${root}${CHRONY_CONF}"
   control "${TOOLS}/deb/host/control" "${name}"
   printf '%s\n' "${HOST_SETTINGS}" "${CHRONY_CONF}" > "${root}/DEBIAN/conffiles"
+  if [[ -e "${source}/tempcomp-filter.points" ]]; then
+    install -D -m 644 "${source}/tempcomp-filter.points" "${root}${CHRONY_POINTS}"
+    echo "${CHRONY_POINTS}" >> "${root}/DEBIAN/conffiles"
+  fi
   install -m 755 "${TOOLS}/deb/host/postinst" \
     "${root}/DEBIAN/"
 }

@@ -5,7 +5,8 @@ recordings.
 
 Usage:
   filter_gain.py RUN.csv ... --sensor PATH --line T0 K0 K1 K2 \
-      [--taus SECONDS ...] [--exclude FROM:TO ...] [--fit] \
+      [--taus SECONDS ...] [--exclude FROM:TO ...] \
+      [--fit [--points UNITS ...]] \
       [--adapt-fast SECONDS ... --adapt-slow SECONDS ... \
        --adapt-from UNITS ... --adapt-to UNITS ...] [--choose]
 
@@ -30,7 +31,9 @@ not see.  A first row, off, scores no compensation at all.
 With `--fit`, each time constant gets its own line, fitted to the crystal
 through that filter (about `--line`'s T0), and each day is scored on the
 line fitted to the other days: a fair test of the lag, where the installed
-line, fitted to the unfiltered sensor, favors no filter.
+line, fitted to the unfiltered sensor, favors no filter.  With `--points`
+too, what is fitted is tempcomp's other form, a table of the compensation at
+each of those readings, printed as chrony.conf's points file has it.
 
 `--blend-fast`, `--blend-slow` and `--blend-shares` add filters with a share
 of the output through a second, slower lag: each combination.  With
@@ -119,8 +122,45 @@ class Filter:
         return f"{1 - self.share:.1f}x{self.tau:.0f}+{self.share:.1f}x{self.slow:.0f}"
 
 
-def compensation(line: Sequence[float], value: np.ndarray) -> np.ndarray:
+@dataclass(frozen=True)
+class Points:
+    """A tempcomp points file: readings, rising, in the sensor's units, and
+    the compensation at each, ppm."""
+
+    readings: tuple[float, ...]
+    compensations: tuple[float, ...]
+
+    def rows(self) -> str:
+        return "\n".join(
+            f"{reading:.0f} {ppm:.4f}"
+            for reading, ppm in zip(self.readings, self.compensations, strict=True)
+        )
+
+
+# A tempcomp line's T0, k0, k1 and k2, or its points.
+Line = Sequence[float] | Points
+
+
+def point_shares(readings: Sequence[float], value: np.ndarray) -> np.ndarray:
+    """Each point's share (columns) of the compensation at each value: the
+    line through the two nearest, past the ends too, as `get_tempcomp`."""
+    at = np.asarray(readings, float)
+    above = np.clip(np.searchsorted(at, value), 1, len(at) - 1)
+    share = (value - at[above - 1]) / (at[above] - at[above - 1])
+    shares = np.zeros((len(value), len(at)))
+    rows = np.arange(len(value))
+    shares[rows, above - 1] = 1 - share
+    shares[rows, above] = share
+    return shares
+
+
+def compensation(line: Line, value: np.ndarray) -> np.ndarray:
     """chrony's tempcomp formula, ppm (`get_tempcomp`, `tempcomp.c`)."""
+    if isinstance(line, Points):
+        interpolated: np.ndarray = point_shares(line.readings, value) @ np.array(
+            line.compensations
+        )
+        return interpolated
     t0, k0, k1, k2 = line
     d = value - t0
     ppm: np.ndarray = k0 + d * k1 + d * d * k2
@@ -205,7 +245,7 @@ def chronyd_reads(
 def applied(
     times: np.ndarray,
     readings: np.ndarray,
-    line: Sequence[float],
+    line: Line,
     shape: Filter,
     interval: float = INTERVAL,
 ) -> tuple[np.ndarray, np.ndarray]:
@@ -227,7 +267,7 @@ def minute_mean(ticks: np.ndarray, values: np.ndarray, grid: np.ndarray) -> np.n
 def minute_compensation(
     times: np.ndarray,
     readings: np.ndarray,
-    line: Sequence[float],
+    line: Line,
     shape: Filter,
     grid: np.ndarray,
     interval: float = INTERVAL,
@@ -247,7 +287,7 @@ def side_by_side(pieces: Sequence[np.ndarray]) -> np.ndarray:
 def steps(
     times: np.ndarray,
     readings: np.ndarray,
-    line: Sequence[float],
+    line: Line,
     shape: Filter,
     grid: np.ndarray,
     good: np.ndarray,
@@ -292,9 +332,9 @@ def holdover_errors(error: np.ndarray, hours: int) -> np.ndarray:
 def installed(
     grid: np.ndarray,
     pieces: Sequence[tuple[np.ndarray, np.ndarray]],
-    line: Sequence[float],
+    line: Line,
     shapes: Sequence[Filter],
-) -> tuple[dict[Filter, np.ndarray], dict[Filter, Sequence[float]]]:
+) -> tuple[dict[Filter, np.ndarray], dict[Filter, Line]]:
     """(each filter's compensation per grid minute, its line): the one line
     for all."""
     comps = {
@@ -315,35 +355,51 @@ def fitted(
     pieces: Sequence[tuple[np.ndarray, np.ndarray]],
     t0: float,
     shapes: Sequence[Filter],
-) -> tuple[dict[Filter, np.ndarray], dict[Filter, Sequence[float]]]:
+    points: Sequence[float] = (),
+) -> tuple[dict[Filter, np.ndarray], dict[Filter, Line]]:
     """(each filter's compensation per grid minute, its line): a quadratic
     in what chronyd reads, about `t0`, fitted to the crystal through each
     filter; each day's compensation from the fit to the others,
     the line from all.  The fit is linear in chronyd's minute means of d and
     d squared (d the value less `t0`), so the minute's mean compensation is
-    exact.  k0 is left 0: chronyd's frequency takes up a constant."""
+    exact.  k0 is left 0: chronyd's frequency takes up a constant.  With
+    `points`, the compensation at each instead, 0 at `t0`."""
     comps: dict[Filter, np.ndarray] = {}
-    lines: dict[Filter, Sequence[float]] = {}
+    lines: dict[Filter, Line] = {}
     for shape in shapes:
         reads = [chronyd_reads(times, readings, shape) for times, readings in pieces]
-        moments = [
-            side_by_side(
-                [
-                    minute_mean(ticks, (values - t0) ** power, grid)
-                    for ticks, values in reads
-                ]
-            )
-            for power in (1, 2)
+        # Each reading's row of the fit, a minute's mean of each column.
+        designs = [
+            point_shares(points, values)
+            if points
+            else np.vander(values - t0, 3, increasing=True)
+            for _, values in reads
         ]
-        x = np.column_stack([np.ones(len(grid)), *moments])
+        x = np.column_stack(
+            [
+                side_by_side(
+                    [
+                        minute_mean(ticks, rows[:, column], grid)
+                        for (ticks, _), rows in zip(reads, designs, strict=True)
+                    ]
+                )
+                for column in range(designs[0].shape[1])
+            ]
+        )
         own = -frequency
         good = ~np.isnan(own) & ~np.isnan(x).any(axis=1)
         comp = np.full(len(grid), np.nan)
         for fit, held in day_folds(grid, good):
+            if points and not np.abs(x[fit]).sum(axis=0).all():
+                raise ValueError("a point no reading comes near on the other days")
             comp[held] = x[held] @ trimmed_fit(x[fit], own[fit])
-        _, k1, k2 = trimmed_fit(x[good], own[good])
+        beta = trimmed_fit(x[good], own[good])
         comps[shape] = comp
-        lines[shape] = (t0, 0.0, float(k1), float(k2))
+        if points:
+            beta = beta - point_shares(points, np.array([t0])) @ beta
+            lines[shape] = Points(tuple(points), tuple(map(float, beta)))
+        else:
+            lines[shape] = (t0, 0.0, float(beta[1]), float(beta[2]))
     return comps, lines
 
 
@@ -400,7 +456,7 @@ def report(
     frequency: np.ndarray,
     pieces: Sequence[tuple[np.ndarray, np.ndarray]],
     comps: dict[Filter, np.ndarray],
-    lines: dict[Filter, Sequence[float]],
+    lines: dict[Filter, Line],
     families: dict[str, Sequence[Filter]] | None = None,
 ) -> None:
     """Scores each filter's compensation per grid minute, with its line for
@@ -440,14 +496,16 @@ def report(
             ]
         )
         noise = rms(changes) * PPB_PER_PPM
-        print(
-            f"  {shape.label:>{width}}   {scores(comp)}  {noise:8.2f}"
-            f"  {lines[shape][2]:.4e} {lines[shape][3]:.4e}"
-        )
+        line = lines[shape]
+        terms = "points" if isinstance(line, Points) else f"{line[2]:.4e} {line[3]:.4e}"
+        print(f"  {shape.label:>{width}}   {scores(comp)}  {noise:8.2f}  {terms}")
     for name, family in (families or {}).items():
         comp, chosen = choose(frequency, comps, family, good, day, days)
         print(f"  {name:>{width}}   {scores(comp)}")
         print(f"  {'':>{width}}   by day: " + ", ".join(s.label for s in chosen))
+    for shape, line in lines.items():
+        if isinstance(line, Points):
+            print(f"\npoints, {shape.label}:\n{line.rows()}")
 
 
 def read_readings(path: str, sensor: str) -> tuple[np.ndarray, np.ndarray]:
@@ -483,7 +541,20 @@ def main() -> None:
         help="fit the line for each time constant, about --line's T0, each"
         " day scored on the fit to the others",
     )
+    parser.add_argument(
+        "--points",
+        nargs="+",
+        type=float,
+        default=[],
+        help="with --fit: fit the compensation at these readings, not a line",
+    )
     args = parser.parse_args()
+    if args.points and not args.fit:
+        parser.error("--points needs --fit")
+    if args.points and (
+        len(args.points) < 2 or sorted(set(args.points)) != args.points
+    ):
+        parser.error("--points needs two or more, rising")
     arrays = place([read_piece(path, args.sensor) for path in args.runs])
     exclude(arrays, args.exclude)
     pieces = [read_readings(path, args.sensor) for path in args.runs]
@@ -502,7 +573,9 @@ def main() -> None:
         if adaptive:
             families["adapt*"] = adaptive
     if args.fit:
-        comps, lines = fitted(grid, arrays["frequency"], pieces, args.line[0], shapes)
+        comps, lines = fitted(
+            grid, arrays["frequency"], pieces, args.line[0], shapes, args.points
+        )
     else:
         comps, lines = installed(grid, pieces, args.line, shapes)
     report(grid, arrays["frequency"], pieces, comps, lines, families)

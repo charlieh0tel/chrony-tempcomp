@@ -3,7 +3,7 @@
 # The sensor chronyd's tempcomp line read before the filter.
 SENSOR=/sys/devices/virtual/thermal/thermal_zone0/hwmon0/temp1_input
 
-# The tempcomp line's T0, when its k0 is 0: no compensation.  Written by
+# The reading the tempcomp line's points give 0 at: no compensation.  Written by
 # `tempcomp-filter off`, which removing the package runs.
 OFF_VALUE=63223
 

@@ -9,5 +9,6 @@ Homepage: https://github.com/charlieh0tel/chrony-tempcomp
 Description: tempcomp-filter's settings and chrony's tempcomp line for @HOST@
  The filter's sensor and time constant, in /etc/tempcomp-filter.d, and
  chronyd's tempcomp line on the filter's output, in
- /etc/chrony/conf.d/tempcomp-filter.conf.  chronyd takes the line when
+ /etc/chrony/conf.d/tempcomp-filter.conf, with its points, where it has
+ them, in /etc/chrony/tempcomp-filter.points.  chronyd takes both when
  restarted.
