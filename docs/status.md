@@ -26,7 +26,7 @@ next.
 
 | Host | Reference | tempcomp sensor | Step | tempcomp now |
 |---|---|---|---|---|
-| apu-0 | PPS (PHC `/dev/ptp2`) | `/sys/devices/virtual/thermal/thermal_zone0/hwmon0/temp1_input`, 15 s | 0.1 °C | quadratic, below |
+| apu-0 | PPS (PHC `/dev/ptp2`) | `/sys/devices/virtual/thermal/thermal_zone0/hwmon0/temp1_input`, 15 s | 0.1 °C | quadratic, below; points from 0.2.7 (phase 1) |
 | chronos | PPS | `/sys/class/thermal/thermal_zone0/temp`, 32 s | 0.454 °C | `0 0 0 0` (logging only) |
 | draws | PPS (`/dev/pps0`), gpsd | `/sys/class/hwmon/hwmon0/temp1_input`, 15 s | 0.538 °C | a line fitted by chronymon |
 | tare | NTP only | coretemp `temp1_input`, 30 s | 1 °C | `0 0 0 0` (logging only) |
@@ -449,8 +449,12 @@ next.
       crystal moved with it, so the heat is real.  43 % of the trial
       was past 69.4 C, where the line's quadratic turns over and the
       crystal does not: replayed on the trial the line leaves 0.228
-      ppm RMS, no compensation 0.203.  So apu-0's line is refitted
-      and the trial run again on it, by the same rule.  draws, the
+      ppm RMS, no compensation 0.203.  So apu-0's line is refitted,
+      as eight points: on held-out days of 12-03 to 12-29 they leave
+      24 ppb RMS, the best quadratic 40 and the installed line 148
+      (`data/filter-gain-apu-0-points-1229.txt`).  They are
+      `tempcomp-filter-apu-0` 0.2.7's, the filter unchanged, and the
+      trial runs again on them for three days, by the same rule.  draws, the
       control, lost power twice from 00:24 UTC on 12-29 and was not
       steady until 02:32; its recording has a gap from 00:25 to
       19:22.  The filter's next form is a Rust daemon

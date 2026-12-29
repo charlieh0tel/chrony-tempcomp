@@ -1,4 +1,5 @@
 __pycache__/
 *.points
+!/tools/hosts/*/*.points
 .venv/
 /dist/

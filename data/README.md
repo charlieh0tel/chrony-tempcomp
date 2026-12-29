@@ -418,3 +418,23 @@ adaptive filter's trial, from 2 h after its install, on the logs of
   the sensor reached 78 C; in them 5.3, 9.6, 14.6 and 8.3.  The feed it
   calls `off` is the filter's: the feed is told by the size of the
   compensation's steps, and the filter's were under its limit.
+
+`filter-gain-apu-0-points-1229.txt` is `study/filter_gain.py` on the
+recording from 12-03 05:44 UTC to 12-29 17:48 (`2026-12-23/`'s copy and
+`2026-12-29/`'s), without its PPS's two losses: the installed line, then a
+quadratic and four tables of points, each fitted, and each day scored on
+the fit to the others:
+
+    filter_gain.py pps-20261128T020945*.csv \
+        --sensor /sys/class/hwmon/hwmon0/temp1_input \
+        --line 63223 0 0.0001288 -1.0461e-08 --taus 180 \
+        --adapt-fast 60 --adapt-slow 300 --adapt-from 60 --adapt-to 220 \
+        --exclude 0:1796276640 1797958800:1797964200 1798011600:1798018200 \
+        [--fit [--points 55000 58000 60500 63223 66000 69000 72000 75000]]
+
+- Through the adaptive filter: the installed line leaves 148 ppb RMS, the
+  quadratic 40, six points 34, eight 24, eleven 24, sixteen 23.  Eight's
+  steps are no larger than the line's, 1.66 ppb.
+- The recording spans 56.3 to 77.8 C, the time over 72 C 15 h on 4 days.
+- Sixteen's first point, 54.5 C, is under every reading and came out at
+  -33 ppm; `--points` refuses such a table since.

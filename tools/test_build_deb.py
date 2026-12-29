@@ -113,6 +113,28 @@ def test_the_holdover_package_holds_its_script_units_and_settings(
         assert (control / script).stat().st_mode & 0o111
 
 
+@pytest.mark.skipif(shutil.which("dpkg-deb") is None, reason="needs dpkg-deb")
+def test_apu_0s_package_holds_the_points_its_line_names(tmp_path: Path) -> None:
+    subprocess.run([BUILD, "--host", "apu-0", str(tmp_path)], check=True)
+    (package,) = tmp_path.glob("tempcomp-filter-apu-0_*_all.deb")
+    root = tmp_path / "root"
+    subprocess.run(["dpkg-deb", "--raw-extract", package, root], check=True)
+    conf = (root / "etc/chrony/conf.d/tempcomp-filter.conf").read_text()
+    (line,) = [x for x in conf.splitlines() if x.startswith("tempcomp")]
+    points = line.split()[3]
+    assert points in (root / "DEBIAN/conffiles").read_text().split()
+    # chronyd exits on a line that is not two numbers.
+    rows = [
+        tuple(map(float, row.split()))
+        for row in (root / points.lstrip("/")).read_text().splitlines()
+    ]
+    assert all(len(row) == 2 for row in rows)
+    assert rows == sorted(set(rows))
+    settings = (root / "etc/tempcomp-filter.d/host.conf").read_text()
+    (off,) = [x for x in settings.splitlines() if x.startswith("OFF_VALUE=")]
+    assert (float(off.split("=")[1]), 0.0) in rows
+
+
 def test_each_hosts_tempcomp_line_reads_the_filters_output() -> None:
     for conf in BUILD.parent.glob("hosts/*/tempcomp-filter.conf"):
         (line,) = [x for x in conf.read_text().splitlines() if x.startswith("tempcomp")]

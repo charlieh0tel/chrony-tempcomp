@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 from filter_gain import (
     Filter,
+    Points,
     adaptives,
     blends,
     choose,
@@ -26,6 +27,34 @@ def test_compensation_is_chronys_formula() -> None:
     assert compensation(line, np.array([51000.0]))[0] == pytest.approx(
         0.5 + 1000 * 1e-4 - 1e6 * 1e-8
     )
+
+
+def test_points_interpolate_and_extrapolate_as_chronys() -> None:
+    points = Points((50000.0, 60000.0, 70000.0), (-1.0, 0.0, 0.5))
+    values = np.array([45000.0, 50000.0, 55000.0, 60000.0, 64000.0, 80000.0])
+    assert compensation(points, values) == pytest.approx([-1.5, -1.0, -0.5, 0, 0.2, 1])
+    assert points.rows() == "50000 -1.0000\n60000 0.0000\n70000 0.5000"
+
+
+def test_the_fit_finds_points_and_leaves_none_at_t0() -> None:
+    """A crystal whose compensation bends, over three days: the fitted points
+    are its own, less its compensation at T0."""
+    true = Points((50000.0, 55000.0, 60000.0), (-0.7, 0.1, 0.3))
+    times = np.arange(0.0, 3 * 86400.0, 5)
+    readings = 55000 + 5000 * np.sin(2 * np.pi * times / 7200)
+    grid = np.arange(0.0, times[-1], STEP)
+    raw = Filter(0.0)
+    frequency = -minute_compensation(times, readings, true, raw, grid)
+    comps, lines = fitted(
+        grid, frequency, [(times, readings)], 55000.0, (raw,), true.readings
+    )
+    line = lines[raw]
+    assert isinstance(line, Points)
+    assert line.compensations == pytest.approx([-0.8, 0.0, 0.2], abs=1e-6)
+    assert np.nanstd(frequency + comps[raw]) < 1e-6
+    with pytest.raises(ValueError, match="no reading"):
+        beyond = (*true.readings, 65000.0, 70000.0)
+        fitted(grid, frequency, [(times, readings)], 55000.0, (raw,), beyond)
 
 
 def test_sample_takes_the_last_value_at_or_before() -> None:
@@ -143,7 +172,9 @@ def test_the_fit_finds_the_line_and_favors_the_right_time_constant() -> None:
     comps, lines = fitted(
         grid, frequency, [(times, readings)], LINE[0], (Filter(0.0), Filter(300.0))
     )
-    assert lines[Filter(300.0)][2] == pytest.approx(LINE[2], rel=0.02)
+    line = lines[Filter(300.0)]
+    assert not isinstance(line, Points)
+    assert line[2] == pytest.approx(LINE[2], rel=0.02)
 
     def error(tau: float) -> float:
         residual = frequency + comps[Filter(tau)]
