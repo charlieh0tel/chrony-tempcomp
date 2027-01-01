@@ -493,11 +493,13 @@ as AGENTS.md says, and a fresh design, not a drop-in:
   unit, and not chrony's own `tempcomp` line read for T0 and the path,
   which would tie it to chrony's config layout.
 - The adaptive time constant with fixed thresholds, set per host from
-  the replay: the form on trial.  Thresholds from the sensor's measured
-  noise can come later without changing the file's shape.
+  the replay: the form that won its trial.  Thresholds from the
+  sensor's measured noise can come later without changing the file's
+  shape.
 - No `ALTERNATE_TAU`, and no shell-style settings files.
-- Started after the trial's verdict (status); if the trial wins, apu-0
-  keeps the shell filter until the daemon replaces it in one upgrade.
+- Started after the trial's verdict (status).  The trial won on
+  2027-01-01, so apu-0 keeps the shell filter until the daemon replaces
+  it in one upgrade.
 
 A Kalman filter with this model (the crystal's temperature as the
 state, a first-order lag as its process, the sensor's jitter as the
