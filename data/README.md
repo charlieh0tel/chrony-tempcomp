@@ -453,3 +453,17 @@ with the line as points (0.2.7), from 2 h after its install:
 
 - Without the furnace's hours 4.6 to 4.7 ppb; in them 6.6, 6.4 and 3.7
   (12-30, 12-31, 01-01).  `off` is again the filter's feed.
+
+`offsets-by-day-draws.txt` and `offsets-by-day-apu-0.txt` are
+`study/offsets_by_day.py`, the size of chronyd's own offsets each UTC day
+by what fed `tempcomp`, on every chronyd log here (apu-0's 11-28 to 12-01
+without its holdovers):
+
+    offsets_by_day.py 2026-12-{01,11,23}/draws/chrony --source GPS
+    offsets_by_day.py 2026-12-{01,07,23,26,29}/apu-0/chrony --source PPS \
+        --settings tools/tempcomp-holdover.conf
+
+- draws: median 330 to 414 ns on the 3 raw days, 57 to 108 on the
+  filtered and 62 to 100 on the 3 with no compensation.
+- apu-0: 55 to 99 raw, 2 to 8 filtered.  Its `off` from 12-25 is the
+  adaptive filter's, its steps being under the label's limit.
