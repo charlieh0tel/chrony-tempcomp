@@ -37,9 +37,14 @@ compensation back.
 
 The crystal's frequency depends on the crystal's temperature, Tc, not
 the sensor's.  The sensor is somewhere else (a CPU's die, an SoC, a
-board), and heat reaches the crystal through the board's thermal
-resistance and capacitance.  To first order the crystal follows the
-sensor through a low-pass, time constant tau:
+board).  How heat flows between them is not known here: it comes from
+inside (the CPU) and outside (the room), perhaps by different paths, and
+may reach either one first.  On the hosts measured the reading came
+first, by an amount that differs with the conditions (45 s under load on
+draws, about 10 min in a quiet room, "Measurements"); another host's
+sensor may trail its crystal, and there a filter adds to the lag.  For a
+reading that comes first the simplest model, and only a model, is the
+crystal following the sensor through a low-pass, time constant tau:
 
     tau dTc/dt = T - Tc
 
@@ -428,9 +433,9 @@ window.
 
 So, on chronyd's readings, draws's crystal follows the quiet room's slow
 changes about 10 min behind its sensor, and the CPU's load 0.75 min
-behind.  Heat from the load reaches the sensor and the crystal by
-one path, and from the room by others; the room's stick sees too little of
-it to help.  Raw frequency over days, free of chronyd and the
+behind.  Heat from the load and from the room may take different paths,
+each with its lag; no path was measured, and the room's stick does not
+help.  Raw frequency over days, free of chronyd and the
 compensation, is to confirm it.
 
 ## Phase 1: a fixed filter
@@ -632,16 +637,15 @@ RMSE, ppm:
 | apu-0, days | -360 s, 0.041 | 0.044 | | +360 to +600 s, 0.040, flat |
 
 The sign is what this shows, and only where the test is sharp: under
-load, no later reading of the sensor fits better, on either host.  The
-heat reaches the die before the crystal, which swamps the sensor's own
-processing (a second or less, under a 15 s bin).  The sizes are not
-delays.  The crystal follows its board through thermal mass, a lag, and
-a fit allowed only a shift takes about the lag's mean delay: draws's
--15 s under load is a 45 s lag with no shift.  On quiet days the
+load, no later reading of the sensor fits better, on either host: the
+frequency follows the reading, by more than the sensor's own processing
+(a second or less, under a 15 s bin).  The sizes are not delays.  If the
+crystal follows through a lag, a fit allowed only a shift takes about
+the lag's mean delay: draws's -15 s under load is a 45 s lag with no
+shift.  On quiet days the
 temperature moves over hours, so timing hardly matters (apu-0: 0.041
-at -360 s, 0.044 at 0), and the best single lag or shift averages two
-paths: most of the crystal following the sensor fast, a part following
-slower paths (the room, through the case) the sensor barely sees.  A
+at -360 s, 0.044 at 0), and the best single lag or shift may average
+several lags, one for heat from the CPU and others for the room's.  A
 blend of a fast and a slow lag fits better than one lag on every set
 (cycles 0.138 to 0.121 on draws, 0.0215 to 0.0096 on apu-0; days 0.023
 to 0.020 and 0.040 to 0.039), its three settings chosen on the same
@@ -795,10 +799,10 @@ and see what was applied.  The existing columns keep their places.
 
 ### Documentation
 
-A paragraph in `chrony.conf.adoc`: when to use it (a sensor away from
-the crystal, so the crystal warms more slowly than the sensor; or a
-noisy or coarsely discretized sensor), and how to choose the value
-(fit the frequency against the temperature through a first-order lag
+A paragraph in `chrony.conf.adoc`: when to use it (a noisy or coarsely
+discretized sensor; or a reading that changes before the frequency does;
+where it changes after, the filter adds to the lag), and how to choose
+the value (fit the frequency against the temperature through a first-order lag
 for a range of lags, and keep the one that best predicts readings
 left out of the fit).  It does not promise that the value is the
 crystal's thermal time constant: a lag fitted from chronyd's

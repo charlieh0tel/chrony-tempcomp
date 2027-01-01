@@ -26,8 +26,8 @@ temperature.
   `tempcomp` line with the option as `tempcomp-tau-HOST`, in place of
   the filter and its host package.
 - [docs/design.md](docs/design.md): why chrony's `tempcomp` fed a raw
-  sensor reading fails when the sensor is away from the crystal, or
-  noisy and coarse; how the lag is found; a filter program to feed it
+  sensor reading fails when the sensor is coarse or noisy, or out of
+  step with the crystal; how the lag is found; a filter program to feed it
   instead; and a proposal for chrony to filter the reading itself.
 - [docs/status.md](docs/status.md): the hosts, what is done, and what
   is next.

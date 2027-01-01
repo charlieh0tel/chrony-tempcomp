@@ -383,9 +383,10 @@ next.
       cycles with it on both, 0.3 of the compensation's swing (17 ppb
       SD on apu-0, 28 on draws, 5 to 90 min).  Not the patch's: the
       userspace filter left the same share on 11-27 and 12-01.  The
-      room's heat reaches the crystal before the sensor, where the
-      host's own load reaches the sensor first, so the lag is late for
-      it (`study/cycle.py`, `data/cycle-*.txt`, the recorder's minutes
+      lag that suits the host's own load or a quiet room is late for
+      these cycles; the room's heat may reach the crystal by another
+      path, even before the sensor, but no path was measured
+      (`study/cycle.py`, `data/cycle-*.txt`, the recorder's minutes
       about a refit line): on apu-0 the sensor unlagged or through 60
       s leaves the quiet hours' 6 ppb, through its 180 s 14.8; on draws
       no lag clears it (19.4 at 180 s, 22.4 at its 300), and apu-0's
