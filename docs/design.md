@@ -489,14 +489,22 @@ it moves, which no single `tau` in chronyd can be;
 
 The shell script stays until a Rust daemon replaces it (decided
 2026-12-24; a Python rewrite, 0.3.0, was written and dropped, what runs
-on a host being Rust).  That daemon is a new crate in this repo, set up
-as AGENTS.md says, and a fresh design, not a drop-in:
+on a host being Rust).  That daemon is
+[`crates/tempcomp-filter`](../crates/tempcomp-filter), written and not
+yet packaged, and a fresh design, not a drop-in:
 
 - One TOML file, `/etc/tempcomp-filter.toml`, typed and checked at
-  start: the sensor, the output, the slow and fast time constants and
-  the two thresholds.  A host's package ships it.  Not flags in the
-  unit, and not chrony's own `tempcomp` line read for T0 and the path,
-  which would tie it to chrony's config layout.
+  start.  Required: `sensor`, `off_reading` (the reading the `tempcomp`
+  line gives 0 at), `slow_tau`, `fast_tau`, `adapt_from` and `adapt_to`;
+  with defaults: `output`, `state`, `period` and `summary_interval`.
+  Times are in seconds, readings in the sensor's units.  An unknown key
+  is an error.  A host's package ships it.  Not flags in the unit, and
+  not chrony's own `tempcomp` line read for T0 and the path, which would
+  tie it to chrony's config layout.
+- `run`, `check` and `off`, as the shell's.  `run` tells systemd itself
+  when it is ready and alive, so its unit can be `Type=notify`.
+- The state file has a version, and the shell filter's is read as the
+  one before the first, so the change of filter does not start it over.
 - The adaptive time constant with fixed thresholds, set per host from
   the replay: the form that won its trial.  Thresholds from the
   sensor's measured noise can come later without changing the file's

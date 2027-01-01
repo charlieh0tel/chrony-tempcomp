@@ -22,6 +22,20 @@ jobs:
       - run: uv run mypy --strict
       - run: uv run pytest -q
 
+  rust:
+    # The shared definition, so this repo's CI matches chronymon's.
+    #
+    #   fmt-toolchain  empty: resolved from rust-toolchain.toml, like the
+    #                  build, rather than a nightly for rustfmt alone.
+    #   audit          off here; audit.yml runs it, on a schedule a
+    #                  called workflow cannot have.
+    #   check-args     --all-targets, or clippy never sees the tests.
+    uses: charlieh0tel/deb-workflows/.github/workflows/rust-ci.yml@v1
+    with:
+      fmt-toolchain: ""
+      audit: false
+      check-args: "--workspace --all-targets --all-features"
+
   shell:
     runs-on: ubuntu-latest
     steps:
