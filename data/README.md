@@ -438,3 +438,18 @@ the fit to the others:
 - The recording spans 56.3 to 77.8 C, the time over 72 C 15 h on 4 days.
 - Sixteen's first point, 54.5 C, is under every reading and came out at
   -33 ppm; `--points` refuses such a table since.
+
+`2027-01-01/` holds apu-0's logs as copied at 20:17 UTC on 2027-01-01,
+from 12-29 08:28 on, `sourcestats.log`, and its recording of 11-28 from
+where `2026-12-29/`'s copy ends (12-29 17:48 UTC), with the header:
+`pps-20261128T020945-from-1229.csv.xz`.  `ambient-apu-0.npz` and
+`furnace.spans` are as there, to 01-01.  `estimate-error-apu-0-0101*.txt`
+are `study/estimate_error.py` on the adaptive filter's second trial,
+with the line as points (0.2.7), from 2 h after its install:
+
+    estimate_error.py chrony pps-20261128T020945-from-1229.csv \
+        --sensor /sys/class/hwmon/hwmon0/temp1_input --source PPS \
+        --exclude 0:1798581700 [$(cat 2027-01-01/furnace.spans)]
+
+- Without the furnace's hours 4.6 to 4.7 ppb; in them 6.6, 6.4 and 3.7
+  (12-30, 12-31, 01-01).  `off` is again the filter's feed.

@@ -26,7 +26,7 @@ next.
 
 | Host | Reference | tempcomp sensor | Step | tempcomp now |
 |---|---|---|---|---|
-| apu-0 | PPS (PHC `/dev/ptp2`) | `/sys/devices/virtual/thermal/thermal_zone0/hwmon0/temp1_input`, 15 s | 0.1 °C | quadratic, below; points from 0.2.7 (phase 1) |
+| apu-0 | PPS (PHC `/dev/ptp2`) | `/sys/devices/virtual/thermal/thermal_zone0/hwmon0/temp1_input`, 15 s | 0.1 °C | eight points since 2026-12-29 20:01:40 UTC (0.2.7; phase 1); before, the quadratic below |
 | chronos | PPS | `/sys/class/thermal/thermal_zone0/temp`, 32 s | 0.454 °C | `0 0 0 0` (logging only) |
 | draws | PPS (`/dev/pps0`), gpsd | `/sys/class/hwmon/hwmon0/temp1_input`, 15 s | 0.538 °C | a line fitted by chronymon |
 | tare | NTP only | coretemp `temp1_input`, 30 s | 1 °C | `0 0 0 0` (logging only) |
@@ -457,8 +457,29 @@ next.
       trial runs again on them for three days, by the same rule.  draws, the
       control, lost power twice from 00:24 UTC on 12-29 and was not
       steady until 02:32; its recording has a gap from 00:25 to
-      19:22.  The filter's next form is a Rust daemon
-      (design, phase 1), started after that verdict.
+      19:22.  Installed 2026-12-29 at 20:01:40 UTC and scored from
+      22:01:40 to 01-01 20:17 (`data/2027-01-01/`, 38 h without the
+      furnace's hours and 32 in them), it wins by the rule.  The
+      offset's RMS was 3.0 and 3.1 ns against 180's 3.5 and 4.8, the
+      skew 1.4 and 1.3 ppb against 1.8 and 1.9; against the recorder
+      (`data/estimate-error-apu-0-0101*.txt`) 4.6 to 4.7 ppb against
+      3.6 to 5.2, and in the furnace's hours 3.7, 6.4 and 6.6 against
+      6.5 to 14.6.  The sensor stood at 62.8 C (median) against 60.9,
+      at most 70.6: its height over the room fell back from 46 C to
+      39.5 by 04:00 UTC on 12-30, and rose to 44 again from about
+      18:00 on 12-31, both unexplained.  Hours at like temperatures
+      (1 C bins) say the same by less: 3.1 ns against 3.5 over 31 h
+      and 4.2 against 4.9 over 8 h of the furnace's.  The trial
+      changed the line and the filter together.  Replayed on its
+      recording (minutes, less their 6 h running mean, in the
+      furnace's hours) the old line leaves 24.8 ppb through either
+      filter, the points 12.4 through 180 s and 10.6 through the
+      adaptive filter: the points are most of the gain, the filter
+      about a seventh of what they leave.  draws, the control, did not
+      change (182 ns RMS in the furnace's hours before, 185 in these),
+      but its chronyd went from about 06:45 to 07:19 UTC on 12-31 and
+      came back 131 us off, so its recording since is in doubt.  The
+      filter's next form is a Rust daemon (design, phase 1).
       draws's crystal answers a burst of
       load in tens of seconds too: twice on 12-10 (10:59 and 14:05
       UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a
