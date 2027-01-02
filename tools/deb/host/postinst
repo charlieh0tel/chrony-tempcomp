@@ -2,6 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -e
 
+# The shell filter's settings, to 0.2.7.
+dpkg-maintscript-helper rm_conffile /etc/tempcomp-filter.d/host.conf 0.3.0~ tempcomp-filter-@HOST@ -- "$@"
+if [ "$1" = configure ] && [ -d /etc/tempcomp-filter.d ]; then
+  rmdir --ignore-fail-on-non-empty /etc/tempcomp-filter.d
+fi
+
 # restart, not try-restart: the filter's own postinst ran before these
 # settings left .dpkg-new, so its start was skipped.
 if [ "$1" = configure ] && [ -d /run/systemd/system ] \

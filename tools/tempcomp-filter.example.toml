@@ -1,0 +1,26 @@
+# Settings for tempcomp-filter, to copy to /etc/tempcomp-filter.toml; it does
+# not start without that file.  An unknown setting is an error.  Times are in
+# seconds, readings in the sensor's own units.
+
+# The sensor chronyd's tempcomp line read before the filter.
+sensor = "/sys/class/hwmon/hwmon0/temp1_input"
+
+# The reading the tempcomp line gives 0 at: no compensation.  Written by
+# `tempcomp-filter off`, which removing the package runs.
+off_reading = 60000
+
+# The time constant runs from slow_tau, while the sensor is still, down to
+# fast_tau as a lag of fast_tau goes from adapt_from to adapt_to away from
+# the filtered value.  For a fixed one set the two equal.
+slow_tau = 300
+fast_tau = 60
+adapt_from = 60
+adapt_to = 220
+
+# The defaults.
+#output = "/run/chrony/tempcomp-filter"
+#state = "/run/tempcomp-filter/state"
+# Between readings.
+#period = 5
+# Between summaries in the log.
+#summary_interval = 900

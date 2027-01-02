@@ -445,74 +445,60 @@ compensation, is to confirm it.
   `f += (1 - exp(-dt / tau)) * (reading - f)`; restart from the
   reading after a gap of many `tau`.
 - Write `f`, in the sensor's own units, atomically (temp file, then
-  rename) to e.g. `/run/chrony-tempcomp/temp`.  chrony.conf's
+  rename).  chrony.conf's
   `tempcomp` points at it, with the line chronymon fitted with the
   lag on.
 - Save the filter's state to `/run` and reload it on restart, so a
   restart mid-day does not reset it to the raw reading.
-- Settings: sensor, `tau`, `period`, output path; flags, or
-  `/etc/default/chrony-tempcomp`.
+- Settings: sensor, `tau`, `period`, output path.
 - systemd unit: `Restart=always`, ordered after `chrony.service` and
   part of it, `WatchdogSec` with `sd_notify` pings.
 
-[`tools/tempcomp-filter.sh`](../tools/tempcomp-filter.sh) is this as a
-shell script, with [its unit](../tools/tempcomp-filter.service), packaged
-by [`tools/build_deb.sh`](../tools/build_deb.sh) as `tempcomp-filter`.
-It writes `/run/chrony/tempcomp-filter`: Debian's AppArmor profile for
-chronyd reads only sysfs sensors and chrony's own runtime directory, and
-its only extension point, `local/`, is the admin's, not a package's.  So
-it runs as `_chrony`, that directory's owner (0700), with no capabilities,
-after chrony, which makes the directory, and part of it, as the directory
-goes when chrony stops; a failed write is logged and retried.  chronyd
-reads its file once at start, before the filter, so at boot it logs one
-"Could not read temperature" and takes the value 15 s later.  It does not
-start until the sensor and the off value are set (`ExecCondition`):
-`/etc/default/tempcomp-filter`, shipped commented out, then
-`/etc/tempcomp-filter.d/*.conf`.  A host's settings and its `tempcomp`
-line are a package of their own, `tempcomp-filter-HOST`, from
-[`tools/hosts`](../tools/hosts): the line in its own conf.d file,
-`tempcomp-filter.conf`, in place of `tempcomp.conf`.  Every change to a
-host comes in a package; config files are replaced, never edited.  The
-unit is `Type=simple`: systemd 252 can lose a short-lived
-`systemd-notify`'s `READY=1`, failing the start, where a lost watchdog
-ping is covered by the next.  `ALTERNATE_TAU` sets another time constant
-for odd (or, with `ALTERNATE_DAYS`, even) UTC days, to compare two on a
-host, or `off`: `OFF_VALUE` written those days, no compensation, the
-filter running on at `TAU` so the next day starts settled (status, test
-2).  `FAST_TAU` makes the time constant follow the sensor: a second lag
-of `FAST_TAU` runs beside the filter, and the filter's own time constant
-goes from `TAU` down to `FAST_TAU` as that lag moves from `ADAPT_FROM`
-to `ADAPT_TO` (the sensor's units) away from the filtered value.  So it
-is the slow lag while the temperature is still and the fast one while
-it moves, which no single `tau` in chronyd can be;
-`filter_gain.py --adapt-fast` replays it.
+[`crates/tempcomp-filter`](../crates/tempcomp-filter) is this as a Rust
+daemon, with [its unit](../tools/tempcomp-filter.service), packaged as
+`tempcomp-filter` from 0.3.0.  (To 0.2.7 it was a shell script; a Python
+rewrite was written and dropped, what runs on a host being Rust.)
 
-The shell script stays until a Rust daemon replaces it (decided
-2026-12-24; a Python rewrite, 0.3.0, was written and dropped, what runs
-on a host being Rust).  That daemon is
-[`crates/tempcomp-filter`](../crates/tempcomp-filter), written and not
-yet packaged, and a fresh design, not a drop-in:
-
+- It writes `/run/chrony/tempcomp-filter`: Debian's AppArmor profile for
+  chronyd reads only sysfs sensors and chrony's own runtime directory,
+  and its only extension point, `local/`, is the admin's, not a
+  package's.  So it runs as `_chrony`, that directory's owner (0700),
+  with no capabilities, after chrony, which makes the directory, and
+  part of it, as the directory goes when chrony stops; a failed write is
+  logged and retried.  chronyd reads its file once at start, before the
+  filter, so at boot it logs one "Could not read temperature" and takes
+  the value 15 s later.
 - One TOML file, `/etc/tempcomp-filter.toml`, typed and checked at
   start.  Required: `sensor`, `off_reading` (the reading the `tempcomp`
   line gives 0 at), `slow_tau`, `fast_tau`, `adapt_from` and `adapt_to`;
   with defaults: `output`, `state`, `period` and `summary_interval`.
   Times are in seconds, readings in the sensor's units.  An unknown key
-  is an error.  A host's package ships it.  Not flags in the unit, and
-  not chrony's own `tempcomp` line read for T0 and the path, which would
-  tie it to chrony's config layout.
-- `run`, `check` and `off`, as the shell's.  `run` tells systemd itself
-  when it is ready and alive, so its unit can be `Type=notify`.
+  is an error.  Not flags in the unit, and not chrony's own `tempcomp`
+  line read for T0 and the path, which would tie it to chrony's config
+  layout.
+- Without the file the unit is skipped; with a bad one it fails, and a
+  package installing one fails with it, rather than leave chronyd on a
+  stale value unnoticed.
+- A host's settings and its `tempcomp` line are a package of their own,
+  `tempcomp-filter-HOST`, from [`tools/hosts`](../tools/hosts): the line
+  in its own conf.d file, `tempcomp-filter.conf`, in place of
+  `tempcomp.conf`.  Every change to a host comes in a package; config
+  files are replaced, never edited.
+- `run`, `check` (the settings are good and the sensor reads) and `off`
+  (below).  `run` tells systemd itself when it is ready and alive, so the
+  unit is `Type=notify`; the shell's had to be `simple`, systemd 252
+  losing a short-lived `systemd-notify`'s message.
 - The state file has a version, and the shell filter's is read as the
   one before the first, so the change of filter does not start it over.
-- The adaptive time constant with fixed thresholds, set per host from
-  the replay: the form that won its trial.  Thresholds from the
-  sensor's measured noise can come later without changing the file's
-  shape.
-- No `ALTERNATE_TAU`, and no shell-style settings files.
-- Started after the trial's verdict (status).  The trial won on
-  2027-01-01, so apu-0 keeps the shell filter until the daemon replaces
-  it in one upgrade.
+- The time constant follows the sensor: a second lag of `fast_tau` runs
+  beside the filter, and the filter's own time constant goes from
+  `slow_tau` down to `fast_tau` as that lag moves from `adapt_from` to
+  `adapt_to` away from the filtered value.  So it is the slow lag while
+  the temperature is still and the fast one while it moves, which no
+  single `tau` in chronyd can be; `filter_gain.py --adapt-fast` replays
+  it.  The thresholds are fixed, set per host from the replay: the form
+  that won its trial.  Thresholds from the sensor's measured noise can
+  come later without changing the file's shape.
 
 A Kalman filter with this model (the crystal's temperature as the
 state, a first-order lag as its process, the sensor's jitter as the

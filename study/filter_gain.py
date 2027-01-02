@@ -15,7 +15,7 @@ CLOCK_MONOTONIC_RAW.  The recorder's 1 Hz sensor readings are replayed as
 chronyd reads them: an instant reading every `--interval` s, through the
 `tempcomp` line (`--line`, in the sensor's units, as chrony.conf has it).
 Filtered, the reading is taken every `--period` s through a first-order lag
-of each time constant, as tempcomp-filter.sh does, and chronyd reads the
+of each time constant, as tempcomp-filter does, and chronyd reads the
 filter's output instead; a time constant of 0 is the unfiltered sensor.
 
 A perfect line holds the frequency plus its compensation constant
@@ -43,7 +43,7 @@ settings gains nothing from choosing on the scored day; its holdover
 crosses midnight where the filter changes.
 
 `--adapt-fast`, `--adapt-slow`, `--adapt-from` and `--adapt-to` add lags
-whose time constant follows the sensor, as tempcomp-filter.sh's FAST_TAU
+whose time constant follows the sensor, as tempcomp-filter's fast_tau
 does: `--adapt-slow` while a second lag of `--adapt-fast` stays within
 `--adapt-from` (the sensor's units) of the output, `--adapt-fast` once it
 is `--adapt-to` away, and between them in proportion.  So the output is
@@ -76,7 +76,7 @@ from room_days import (
 INTERVAL = 15.0
 PERIOD = 5.0
 # Restart the filter from the reading after a gap of this many time
-# constants, as tempcomp-filter.sh does.
+# constants, as tempcomp-filter does.
 GAP_TAUS = 10
 TAUS = (0, 60, 120, 180, 300, 450, 600, 900)
 # Holdover: hours held, minutes before the loss whose mean chronyd's

@@ -3,38 +3,12 @@
 
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
 
 BUILD = Path(__file__).with_name("build_deb.sh")
-
-
-@pytest.mark.skipif(shutil.which("dpkg-deb") is None, reason="needs dpkg-deb")
-def test_the_package_holds_the_filter_its_unit_and_its_settings(tmp_path: Path) -> None:
-    subprocess.run([BUILD, str(tmp_path)], check=True, capture_output=True)
-    (package,) = tmp_path.glob("tempcomp-filter_*_all.deb")
-    listing = contents(package)
-    for path in (
-        "./usr/sbin/tempcomp-filter",
-        "./lib/systemd/system/tempcomp-filter.service",
-        "./etc/default/tempcomp-filter",
-    ):
-        assert path in listing
-    assert listing.splitlines()[0].startswith("drwxr-xr-x root/root")
-    assert "-rwxr-xr-x root/root" in next(
-        line
-        for line in listing.splitlines()
-        if line.endswith("usr/sbin/tempcomp-filter")
-    )
-    control = tmp_path / "control"
-    subprocess.run(["dpkg-deb", "--control", package, control], check=True)
-    assert (control / "conffiles").read_text() == "/etc/default/tempcomp-filter\n"
-    fields = (control / "control").read_text()
-    assert "Architecture: all" in fields
-    assert "@VERSION@" not in fields
-    for script in ("postinst", "prerm", "postrm"):
-        assert (control / script).stat().st_mode & 0o111
 
 
 def contents(package: Path) -> str:
@@ -49,7 +23,7 @@ def test_a_host_package_holds_its_settings_and_tempcomp_line(tmp_path: Path) -> 
     (package,) = tmp_path.glob("tempcomp-filter-draws_*_all.deb")
     listing = contents(package)
     for path in (
-        "./etc/tempcomp-filter.d/host.conf",
+        "./etc/tempcomp-filter.toml",
         "./etc/chrony/conf.d/tempcomp-filter.conf",
     ):
         assert path in listing
@@ -57,13 +31,31 @@ def test_a_host_package_holds_its_settings_and_tempcomp_line(tmp_path: Path) -> 
     control = tmp_path / "control"
     subprocess.run(["dpkg-deb", "--control", package, control], check=True)
     assert (control / "conffiles").read_text().split() == [
-        "/etc/tempcomp-filter.d/host.conf",
+        "/etc/tempcomp-filter.toml",
         "/etc/chrony/conf.d/tempcomp-filter.conf",
     ]
     fields = (control / "control").read_text()
     assert "Package: tempcomp-filter-draws\n" in fields
-    assert "Depends: tempcomp-filter (>= " in fields
+    workspace = tomllib.loads((BUILD.parents[1] / "Cargo.toml").read_text())
+    version = workspace["workspace"]["package"]["version"]
+    assert f"Version: {version}\n" in fields
+    assert f"Depends: tempcomp-filter (>= {version})\n" in fields
     assert "@VERSION@" not in fields and "@HOST@" not in fields
+    # The shell filter's settings go on the upgrade from it.
+    for script in ("preinst", "postinst", "postrm"):
+        text = (control / script).read_text()
+        assert "rm_conffile /etc/tempcomp-filter.d/host.conf" in text
+        assert "tempcomp-filter-draws -- " in text
+        assert (control / script).stat().st_mode & 0o111
+
+
+def test_nothing_asked_for_builds_nothing(tmp_path: Path) -> None:
+    done = subprocess.run(
+        [BUILD, str(tmp_path)], check=False, capture_output=True, text=True
+    )
+    assert done.returncode == 2
+    assert done.stderr.startswith("Usage: ")
+    assert not list(tmp_path.iterdir())
 
 
 @pytest.mark.skipif(shutil.which("dpkg-deb") is None, reason="needs dpkg-deb")
@@ -130,9 +122,8 @@ def test_apu_0s_package_holds_the_points_its_line_names(tmp_path: Path) -> None:
     ]
     assert all(len(row) == 2 for row in rows)
     assert rows == sorted(set(rows))
-    settings = (root / "etc/tempcomp-filter.d/host.conf").read_text()
-    (off,) = [x for x in settings.splitlines() if x.startswith("OFF_VALUE=")]
-    assert (float(off.split("=")[1]), 0.0) in rows
+    settings = tomllib.loads((root / "etc/tempcomp-filter.toml").read_text())
+    assert (settings["off_reading"], 0.0) in rows
 
 
 def test_each_hosts_tempcomp_line_reads_the_filters_output() -> None:

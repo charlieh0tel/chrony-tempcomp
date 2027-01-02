@@ -22,3 +22,25 @@ toml = "1.2.3"
 
 [dev-dependencies]
 tempfile = "3.27.0"
+
+[package.metadata.deb]
+maintainer = "Christopher Hoover <ch@murgatroid.com>"
+copyright = "2026, Christopher Hoover"
+license-file = ["../../LICENSE", "0"]
+extended-description = """\
+Reads a temperature sensor and writes it through a lag to \
+/run/chrony/tempcomp-filter, for a chrony.conf tempcomp line that names \
+that file.  The lag is long while the sensor is still and short while it \
+moves.  It starts once /etc/tempcomp-filter.toml is there, from a host's \
+package or copied from the example in /usr/share/doc/tempcomp-filter."""
+section = "admin"
+priority = "optional"
+depends = "$auto, chrony, systemd"
+assets = [
+    ["target/release/tempcomp-filter", "usr/sbin/", "755"],
+    ["../../tools/tempcomp-filter.service", "lib/systemd/system/", "644"],
+    ["../../tools/tempcomp-filter.example.toml", "usr/share/doc/tempcomp-filter/", "644"],
+]
+# Plain systemctl, not cargo-deb's systemd-units: an upgrade from the shell
+# filter's package, which had its own scripts, goes the same way.
+maintainer-scripts = "../../tools/deb/filter/"

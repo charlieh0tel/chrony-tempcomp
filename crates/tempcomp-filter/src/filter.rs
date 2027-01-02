@@ -112,7 +112,7 @@ mod tests {
         assert_eq!(start.toward(70_000.0, Duration::ZERO, &SHAPE), start);
     }
 
-    /// What tools/tempcomp-filter.sh's `adapt` prints for the same step.
+    /// What the shell filter's (0.2.7) `adapt` printed for the same step.
     #[test]
     fn a_step_is_the_shell_filter_s() {
         let start = Filter {

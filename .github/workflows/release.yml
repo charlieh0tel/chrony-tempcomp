@@ -1,0 +1,23 @@
+name: release
+
+# The filter's package built for amd64 and arm64 on every push to main and
+# every pull request, so a change that breaks packaging shows, and a host's
+# package comes from an image whose glibc is no newer than the host's;
+# published only for a tag (rust-build-deb's release job).
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    uses: charlieh0tel/deb-workflows/.github/workflows/rust-build-deb.yml@v1
+    permissions:
+      contents: write
+    with:
+      packages: "tempcomp-filter"

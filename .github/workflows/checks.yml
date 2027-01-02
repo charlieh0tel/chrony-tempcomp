@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: shellcheck -x tools/*.sh tools/deb/*/post* tools/deb/*/prerm
+      - run: shellcheck -x tools/*.sh tools/deb/*/post* tools/deb/*/pre*
 
   actions:
     runs-on: ubuntu-latest

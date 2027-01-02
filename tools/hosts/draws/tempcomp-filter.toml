@@ -1,0 +1,17 @@
+# /etc/tempcomp-filter.toml on draws, from tempcomp-filter-draws.  Not in use
+# while chronyd's own tau is (tempcomp-tau-draws).
+
+# The sensor chronyd's tempcomp line read before the filter.
+sensor = "/sys/class/hwmon/hwmon0/temp1_input"
+
+# The tempcomp line's T0, when its k0 is 0: no compensation.  Written by
+# `tempcomp-filter off`, which removing the package runs.
+off_reading = 54514
+
+# Time constant, seconds: fixed, the two being equal, so the thresholds do
+# nothing.  5 min from draws's quiet raw frequency of 2026-11-06 to 08
+# (docs/status.md).
+slow_tau = 300
+fast_tau = 300
+adapt_from = 200
+adapt_to = 400

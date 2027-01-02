@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -e
+
+# The shell filter's settings, to 0.2.7.
+dpkg-maintscript-helper rm_conffile /etc/tempcomp-filter.d/host.conf 0.3.0~ tempcomp-filter-@HOST@ -- "$@"

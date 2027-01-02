@@ -7,14 +7,15 @@ temperature.
 - [`tools/chrony_tempcomp.py`](tools/chrony_tempcomp.py) fits a
   `tempcomp` point table and `tools/install_points.sh` installs it
   (below).
-- [`tools/tempcomp-filter.sh`](tools/tempcomp-filter.sh), with its
-  systemd unit, filters the sensor for `tempcomp` (the design's phase 1);
-  `tools/build_deb.sh` packages it as `dist/tempcomp-filter_*_all.deb`,
-  and with `--host HOST` a host's settings and `tempcomp` line from
-  `tools/hosts/HOST` as `tempcomp-filter-HOST`.
-- [`crates/tempcomp-filter`](crates/tempcomp-filter) is that filter as a
-  Rust daemon, to replace the shell one; not packaged or on a host yet.
-  `cargo run -- --config FILE run`, with the settings in design's phase 1.
+- [`crates/tempcomp-filter`](crates/tempcomp-filter), a Rust daemon,
+  filters the sensor for `tempcomp` (the design's phase 1).
+  `cargo deb -p tempcomp-filter` packages it with its
+  [systemd unit](tools/tempcomp-filter.service); CI builds it for amd64
+  and arm64, on a glibc old enough for bookworm.  It starts once
+  `/etc/tempcomp-filter.toml` is there
+  ([example](tools/tempcomp-filter.example.toml)).
+  `tools/build_deb.sh --host HOST` packages a host's, and its `tempcomp`
+  line, from `tools/hosts/HOST` as `tempcomp-filter-HOST`.
 - [`tools/tempcomp-holdover.sh`](tools/tempcomp-holdover.sh), with its
   timer, makes chronyd hold over on a fixed cycle for test 3, every
   source noselect for part of each cycle and given back after;

@@ -11,8 +11,8 @@ on the recordings in `data/`), and what runs on the hosts for it
   proposing architectural changes, and update them when a decision
   changes.
 - What is packaged and runs on a host is Rust.  Python is for `study/`
-  and one-off analysis.  The shell filter and the scripts in `tools/`
-  predate this and stay until replaced.
+  and one-off analysis.  The scripts in `tools/` predate this and stay
+  until replaced.
 - chrony's own documentation and source are important.  Do not guess
   at report layouts or log columns -- look them up and cite the
   version.
