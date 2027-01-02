@@ -83,6 +83,32 @@ next.
   room's database and `SHA256SUMS`; `data/*-cycles.npz` is their bins to
   04:14 UTC on 2026-11-07.
 
+## Tried and dropped
+
+- **A thermal model with the room's temperature** (2027-01-01): the
+  filtered sensor plus a lagged room term, fitted per host, or a Kalman
+  filter of the same.  The rule, set first, was 25% less error than the
+  adaptive filter in the furnace's hours on held-out days.  Percent
+  change, 95% by days:
+
+  | | Held out | Fitted on earlier days only |
+  |---|---|---|
+  | apu-0, fixed lag + room | -22 [-29, -14] | -7 [-18, +14] |
+  | apu-0, Kalman | -24 [-31, -17] | -5 [-17, +19] |
+  | apu-0, adaptive + room (added later) | -24.9 [-30, -18] | -12 [-19, +3] |
+  | draws, fixed lag + room | -0.3 [-7, +7] | +16 [+4, +26] |
+
+  The room does carry something: its data shifted by days gains nothing.
+  But those hours' error is about 13 ppb on apu-0 and swings with the
+  furnace, so most of it cancels: a quarter less is worth a few us in
+  holdover at most (an estimate).  It would cost each host a room sensor
+  (draws has none), a fallback for that sensor and a fit.
+- Not settled: whether the room helps the slow drift, which is what adds
+  up in holdover.  With the drift left in the score, apu-0's adaptive +
+  room is 4% better in quiet hours held out and 4% fitted on earlier
+  days, but 35% [-51, +2] when refitted each day on the days before.
+  The scripts and their output are not in the repo.
+
 ## Working rules
 
 - Ask before ssh to a host.  Changes on a host (chrony.conf, points
