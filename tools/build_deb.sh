@@ -1,21 +1,23 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Builds the tempcomp-filter package, or with --host a host's settings
-# package, tempcomp-filter-HOST, from tools/hosts/HOST: its filter settings
-# and its chrony.conf tempcomp line; or with --holdover test 3's
-# tempcomp-holdover; or with --tau a host's tempcomp-tau-HOST, its tempcomp
-# line for a chronyd with the tau option (README.md).
+# Builds with --host a host's settings package, tempcomp-filter-HOST, from
+# tools/hosts/HOST: its filter settings and its chrony.conf tempcomp line;
+# with --holdover test 3's tempcomp-holdover; or with --tau a host's
+# tempcomp-tau-HOST, its tempcomp line for a chronyd with the tau option
+# (README.md).  The filter itself is `cargo deb -p tempcomp-filter`.
 #
-# Usage: tools/build_deb.sh [--host HOST | --tau HOST | --holdover]
+# Usage: tools/build_deb.sh (--host HOST | --tau HOST | --holdover)
 #        [OUTPUT_DIRECTORY]   (default dist)
 
 set -euo pipefail
 
-readonly VERSION=0.2.7
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 readonly TOOLS
-readonly HOST_SETTINGS=/etc/tempcomp-filter.d/host.conf
+# The workspace's, so a host's package and the filter it needs agree.
+VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${TOOLS}/../Cargo.toml")
+readonly VERSION
+readonly HOST_SETTINGS=/etc/tempcomp-filter.toml
 readonly CHRONY_CONF=/etc/chrony/conf.d/tempcomp-filter.conf
 # Holds the tempcomp line's points, for a host whose line names it.
 readonly CHRONY_POINTS=/etc/chrony/tempcomp-filter.points
@@ -27,27 +29,20 @@ readonly TAU_CONF=/etc/chrony/conf.d/tempcomp-tau.conf
 # each release (+deb12, +deb13) sort above it.
 readonly CHRONY_VERSION=4.9-2~tau1
 
+usage() {
+  sed -n 's/^# \(Usage:\|      \)/\1/p' "$0" >&2
+  exit 2
+}
+
 # Writes the package's control file from template $1 for host $2, if any.
 control() {
   sed -e "s/@VERSION@/${VERSION}/g" -e "s/@HOST@/${2:-}/g" \
     -e "s/@CHRONY@/${CHRONY_VERSION}/g" "$1" > "${root}/DEBIAN/control"
 }
 
-filter() {
-  install -D -m 755 "${TOOLS}/tempcomp-filter.sh" "${root}/usr/sbin/tempcomp-filter"
-  install -D -m 644 "${TOOLS}/tempcomp-filter.service" \
-    "${root}/lib/systemd/system/tempcomp-filter.service"
-  install -D -m 644 "${TOOLS}/tempcomp-filter.default" \
-    "${root}/etc/default/tempcomp-filter"
-  control "${TOOLS}/deb/control"
-  echo /etc/default/tempcomp-filter > "${root}/DEBIAN/conffiles"
-  install -m 755 "${TOOLS}/deb/postinst" "${TOOLS}/deb/prerm" \
-    "${TOOLS}/deb/postrm" "${root}/DEBIAN/"
-}
-
 host() {
   local name=$1 source="${TOOLS}/hosts/$1"
-  install -D -m 644 "${source}/tempcomp-filter" "${root}${HOST_SETTINGS}"
+  install -D -m 644 "${source}/tempcomp-filter.toml" "${root}${HOST_SETTINGS}"
   install -D -m 644 "${source}/tempcomp-filter.conf" "${root}${CHRONY_CONF}"
   control "${TOOLS}/deb/host/control" "${name}"
   printf '%s\n' "${HOST_SETTINGS}" "${CHRONY_CONF}" > "${root}/DEBIAN/conffiles"
@@ -55,8 +50,11 @@ host() {
     install -D -m 644 "${source}/tempcomp-filter.points" "${root}${CHRONY_POINTS}"
     echo "${CHRONY_POINTS}" >> "${root}/DEBIAN/conffiles"
   fi
-  install -m 755 "${TOOLS}/deb/host/postinst" \
-    "${root}/DEBIAN/"
+  local script
+  for script in preinst postinst postrm; do
+    sed "s/@HOST@/${name}/g" "${TOOLS}/deb/host/${script}" > "${root}/DEBIAN/${script}"
+    chmod 755 "${root}/DEBIAN/${script}"
+  done
 }
 
 tau() {
@@ -83,13 +81,13 @@ holdover() {
 }
 
 main() {
-  local name=tempcomp-filter host_name="" build=filter
-  if [[ ${1:-} == --host ]]; then
+  local name host_name="" build
+  if [[ ${1:-} == --host && -n ${2:-} ]]; then
     host_name=$2
     name="tempcomp-filter-${host_name}"
     build=host
     shift 2
-  elif [[ ${1:-} == --tau ]]; then
+  elif [[ ${1:-} == --tau && -n ${2:-} ]]; then
     host_name=$2
     name="tempcomp-tau-${host_name}"
     build=tau
@@ -98,6 +96,8 @@ main() {
     name=tempcomp-holdover
     build=holdover
     shift
+  else
+    usage
   fi
   local output=${1:-dist}
   # Global: the EXIT trap runs after main has returned.
@@ -110,7 +110,6 @@ main() {
     host) host "${host_name}" ;;
     tau) tau "${host_name}" ;;
     holdover) holdover ;;
-    *) filter ;;
   esac
   install -D -m 644 "${TOOLS}/../LICENSE" "${root}/usr/share/doc/${name}/copyright"
   mkdir -p "${output}"

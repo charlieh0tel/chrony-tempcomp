@@ -138,6 +138,7 @@ fn finite(name: &'static str, value: f64) -> Result<f64, ConfigError> {
 #[cfg(test)]
 mod tests {
     use super::{ConfigError, Settings};
+    use std::fs::read_dir;
     use std::path::Path;
     use std::time::Duration;
 
@@ -167,6 +168,19 @@ adapt_to = 220
         assert_eq!(settings.period, Duration::from_secs(5));
         assert_eq!(settings.summary_interval, Duration::from_secs(900));
         assert_eq!(settings.output, Path::new("/run/chrony/tempcomp-filter"));
+    }
+
+    #[test]
+    fn the_settings_shipped_are_good() {
+        let tools = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools");
+        let hosts = read_dir(tools.join("hosts"))
+            .unwrap()
+            .map(|host| host.unwrap().path().join("tempcomp-filter.toml"));
+        for path in hosts.chain([tools.join("tempcomp-filter.example.toml")]) {
+            if let Err(e) = Settings::load(&path) {
+                panic!("{}: {e}", path.display());
+            }
+        }
     }
 
     #[test]

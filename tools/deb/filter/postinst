@@ -2,10 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -e
 
+# The shell filter's settings, to 0.2.7.
+dpkg-maintscript-helper rm_conffile /etc/default/tempcomp-filter 0.3.0~ tempcomp-filter -- "$@"
+
 if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
   systemctl daemon-reload
   # reenable: up to 0.1.2 it was wanted by multi-user.target.
   systemctl reenable tempcomp-filter.service
-  # Skipped by its condition until configured.
+  # Skipped by its condition until there are settings.
   systemctl restart tempcomp-filter.service
 fi

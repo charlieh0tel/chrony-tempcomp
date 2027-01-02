@@ -480,7 +480,8 @@ next.
       change (182 ns RMS in the furnace's hours before, 185 in these),
       but its chronyd went from about 06:45 to 07:19 UTC on 12-31 and
       came back 131 us off, so its recording since is in doubt.  The
-      filter's next form is a Rust daemon (design, phase 1).
+      filter's next form is a Rust daemon (design, phase 1), packaged as
+      0.3.0 and not yet on apu-0.
       draws's crystal answers a burst of
       load in tens of seconds too: twice on 12-10 (10:59 and 14:05
       UTC; `apt-daily` and `apt-daily-upgrade`, its journal says) a

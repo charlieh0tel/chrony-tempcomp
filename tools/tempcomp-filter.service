@@ -1,20 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Phase 1's filter; settings in /etc/default/tempcomp-filter and
-# /etc/tempcomp-filter.d/*.conf.
 [Unit]
 Description=Filtered temperature for chronyd's tempcomp
+Documentation=https://github.com/charlieh0tel/chrony-tempcomp
+# Not configured yet: skipped, not failed.  A bad file fails.
+ConditionPathExists=/etc/tempcomp-filter.toml
 # It writes into chrony's runtime directory, there only while chrony runs.
 After=chrony.service
 PartOf=chrony.service
 
 [Service]
-# Simple, not notify: systemd may lose a short-lived systemd-notify's
-# message, which would fail the start.  A watchdog ping every PERIOD
-# survives a lost one.
-Type=simple
-NotifyAccess=all
-# Not configured yet: skipped, not failed.
-ExecCondition=/usr/sbin/tempcomp-filter check
+Type=notify
 ExecStart=/usr/sbin/tempcomp-filter run
 Restart=always
 RestartSec=5
